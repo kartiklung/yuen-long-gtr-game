@@ -64,9 +64,6 @@
     transition:transform .07s linear; }
   #targetName { font-size:19px; font-weight:900; letter-spacing:.03em; white-space:nowrap; }
   #targetSub { font-size:13px; color:#a7f3d0; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  #driftVal { position:absolute; left:50%; top:34%; transform:translateX(-50%);
-    font-size:21px; font-weight:900; color:#7ee7ff; text-shadow:0 2px 12px rgba(0,0,0,.7);
-    letter-spacing:.06em; opacity:0; transition:opacity .2s; white-space:nowrap; }
   /* ---------- ride-hailing driver UI ---------- */
   #earnBox { position:absolute; left:12px; bottom:calc(168px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     padding:8px 14px; }
@@ -119,7 +116,7 @@
   .padGroup { display:flex; gap:12px; align-items:flex-end; pointer-events:auto; }
   #touchRight { display:grid; grid-template-columns:64px 64px 74px; gap:10px;
     align-items:end; justify-items:stretch; }
-  #touchRight .driftBtn { grid-column:1; } #touchRight .nosBtn { grid-column:2; }
+  #touchRight .nosBtn { grid-column:1 / span 2; }
   #touchRight .gasBtn { grid-row:1 / span 2; grid-column:3; height:150px; width:auto; }
   #touchRight .brakeBtn, #touchRight .reverseBtn { width:auto; }
   .reverseBtn { width:64px; height:74px; font-size:16px; background:rgba(70,70,80,.55); }
@@ -132,12 +129,9 @@
   .gasBtn { width:74px; height:96px; font-size:17px; background:rgba(20,90,40,.55); }
   .gasBtn.on { background:rgba(24,160,70,.85); }
   .brakeBtn { width:64px; height:74px; font-size:17px; background:rgba(120,20,20,.5); }
-  .nosBtn { width:64px; height:64px; font-size:14px; border-radius:50%;
+  .nosBtn { width:auto; height:64px; font-size:15px; letter-spacing:.14em;
     background:rgba(10,80,120,.55); color:#bdefff; }
   .nosBtn.on { background:rgba(25,194,255,.85); color:#04263a; }
-  .driftBtn { width:64px; height:64px; font-size:14px; border-radius:50%;
-    background:rgba(90,50,10,.55); color:#ffe2b0; }
-  .driftBtn.on { background:rgba(245,158,11,.9); color:#2a1800; }
 
   /* ---------- start / pause overlay ---------- */
   #overlay { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
@@ -239,7 +233,7 @@
     #touchRight { grid-template-columns:56px 56px 64px; gap:8px; }
     #touchRight .gasBtn { height:142px; }
     .brakeBtn,.reverseBtn { width:56px; height:68px; font-size:15px; }
-    .driftBtn,.nosBtn { width:56px; height:56px; font-size:13px; }
+    .nosBtn { height:56px; font-size:13px; }
     #topBtns { top:calc(212px + env(safe-area-inset-top,0px)); }
     #startMap { height:190px; }
   }
@@ -276,7 +270,7 @@
   </div>
   <div id="earnBox" class="plate">
     <div id="earnVal">$0</div>
-    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單 · v8</div>
+    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單 · v9</div>
   </div>
   <div id="orderCard" class="hidden">
     <div class="ocTop"><span id="ocTitle">● 新訂單 · 元朗</span><span id="ocTimer">15 秒</span></div>
@@ -304,8 +298,7 @@
     <button id="settleBtn">繼續接單</button>
   </div>
   <div id="popup"></div>
-  <div id="driftVal"></div>
-  <div id="hint" class="plate">WASD／方向鍵駕駛 · 空格煞車 · Shift NOS · F 飄移 · C 視角 · T 日夜 · R 重置 · Esc 選單</div>
+  <div id="hint" class="plate">WASD／方向鍵駕駛 · 空格強力煞車 · Shift NOS · C 視角 · T 日夜 · R 重置 · Esc 選單</div>
   <div id="dash" class="plate">
     <canvas id="gauge" width="336" height="336"></canvas>
     <div id="nosBarWrap"><div id="nosBar"></div></div>
@@ -317,7 +310,6 @@
       <button class="padBtn steerBtn" id="btnRight" aria-label="向右轉">▶</button>
     </div>
     <div class="padGroup" id="touchRight">
-      <button class="padBtn driftBtn" id="btnDrift" aria-label="飄移手掣">飄移</button>
       <button class="padBtn nosBtn" id="btnNos" aria-label="NOS 加速">NOS</button>
       <button class="padBtn gasBtn" id="btnGas" aria-label="油門">油門</button>
       <button class="padBtn brakeBtn" id="btnBrake" aria-label="煞車">煞車</button>
@@ -349,7 +341,7 @@
     <h1>元朗 GT-R<br>自由駕駛<span class="dot">.</span></h1>
     <p id="sub">揸住 GT-R 喺新界西部自由行：元朗大馬路跟住輕鐵軌，轉入大棠路、鳳翔路、朗業街，
       上元朗公路、屯門公路去天水圍、屯門、錦田、八鄉。開車後會有叫車訂單彈出：
-      接客人、跟導航送到目的地賺車費攞五星；唔接單就自由駕駛，擦身而過、飄移都有分加！</p>
+      接客人、跟導航送到目的地賺車費攞五星；唔接單就自由駕駛，擦身而過都有分加！</p>
     <div id="menuRow">
       <button class="menuBtn" id="pickStartBtn">揀起點</button>
       <button class="menuBtn" id="helpBtn">操作說明</button>
@@ -362,11 +354,11 @@
     </div>
     <div class="ctlGrid hidden" id="controlsBox">
       <b>W A S D / 方向鍵</b><span>油門、轉軚、煞車／倒車</span>
-      <b>空格</b><span>煞車（手掣）</span>
-      <b>Shift / F</b><span>NOS 加速 · 飄移</span>
+      <b>空格</b><span>強力煞車</span>
+      <b>Shift</b><span>NOS 加速</span>
       <b>C</b><span>視角：追車 → 低位 → 車頭 → 車內</span>
       <b>T / R / Esc</b><span>日頭黃昏夜晚 · 重置 · 選單</span>
-      <b>手機</b><span>左邊 ◀ ▶ 轉軚，右邊油門、煞車、倒車、NOS、飄移</span>
+      <b>手機</b><span>左邊 ◀ ▶ 轉軚，右邊油門、煞車、倒車、NOS</span>
     </div>
     <div>
       <div class="sectionLabel" style="margin-bottom:8px">車房 · 揀車身顏色</div>
@@ -1689,7 +1681,18 @@ function buildWheel(r,w){
   return g;
 }
 var player={ pos:new THREE.Vector3(-120,0,-5), heading:Math.PI/2, speed:0,
-             steer:0, y:0, pitch:0, roll:0, vx:0, vz:0, latVel:0, drifting:false };
+             steer:0, steerAngle:0, yawRate:0, throttle:0, brakePedal:0,
+             reversePedal:0, longAccel:0, latAccel:0, understeer:0,
+             tyreSlip:0, tractionLoss:0, y:0, pitch:0, roll:0,
+             vx:0, vz:0, latVel:0, prevSpeed:0, accelSm:0, bouncePhase:0 };
+function resetPlayerDynamics(){
+  player.speed=0; player.steer=0; player.steerAngle=0; player.yawRate=0;
+  player.throttle=0; player.brakePedal=0; player.reversePedal=0;
+  player.longAccel=0; player.latAccel=0; player.understeer=0;
+  player.tyreSlip=0; player.tractionLoss=0;
+  player.vx=0; player.vz=0; player.latVel=0;
+  player.pitch=0; player.roll=0; player.prevSpeed=0; player.accelSm=0;
+}
 var carGroup=new THREE.Group(); carGroup.rotation.order='YZX';
 var frontWheelL, frontWheelR, rearWheelL, rearWheelR, flameL, flameR, headlightSpot;
 var cockpitWheelSpin=null, clusterCanvas=null, clusterCtx=null, clusterTex=null;
@@ -2440,11 +2443,11 @@ function stepPedestrians(dt, tNow){
 
 /* ================= input ================= */
 var input={ left:false,right:false,gas:false,brake:false,brakeRev:false,
-            reverse:false,handbrake:false,nos:false,drift:false };
+            reverse:false,emergencyBrake:false,nos:false };
 var started=false, paused=false;
 var keyMap={ ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
-  ArrowUp:'gas', KeyW:'gas', ArrowDown:'brakeRev', KeyS:'brakeRev', Space:'handbrake',
-  ShiftLeft:'nos', ShiftRight:'nos', KeyF:'drift' };
+  ArrowUp:'gas', KeyW:'gas', ArrowDown:'brakeRev', KeyS:'brakeRev',
+  Space:'emergencyBrake', ShiftLeft:'nos', ShiftRight:'nos' };
 window.addEventListener('keydown', function(e){
   if(keyMap[e.code]!==undefined){ input[keyMap[e.code]]=true; e.preventDefault(); }
   if(e.repeat) return;
@@ -2470,7 +2473,7 @@ function bindPad(id, prop){
 }
 bindPad('btnLeft','left'); bindPad('btnRight','right');
 bindPad('btnGas','gas'); bindPad('btnBrake','brake'); bindPad('btnReverse','reverse');
-bindPad('btnNos','nos'); bindPad('btnDrift','drift');
+bindPad('btnNos','nos');
 
 /* ================= audio (synth engine) ================= */
 var audioCtx=null, engineOsc=null, engineOsc2=null, engineGain=null, engineFilter=null, muted=false;
@@ -2523,9 +2526,9 @@ function updateAudio(){
   if(ambientGain) ambientGain.gain.setTargetAtTime(
     muted||paused||!started?0:0.011, audioCtx.currentTime, 0.4);
   if(noiseGain){
-    var screech=player.drifting?0.075:0;
+    var screech=clamp((player.tyreSlip-0.25)*0.09,0,0.07);
     var wind=clamp(kmh/280,0,1)*0.028;
-    noiseFilter.frequency.setTargetAtTime(player.drifting?1150:420+kmh*2.2,
+    noiseFilter.frequency.setTargetAtTime(player.tyreSlip>0.35?1150:420+kmh*2.2,
       audioCtx.currentTime,0.1);
     noiseGain.gain.setTargetAtTime(muted||paused||!started?0:screech+wind,
       audioCtx.currentTime,0.09);
@@ -2658,7 +2661,7 @@ function updateCamera(dt, tNow){
     desired.set(player.pos.x+fx*lx+rx*lz,
                 player.y+1.4+Math.sin(tNow*23)*Math.abs(player.speed)*0.00012,
                 player.pos.z+fz*lx+rz*lz);
-    var lookSide=player.steer*3.2;
+    var lookSide=clamp(player.yawRate*2.2,-2.5,2.5);
     look.set(player.pos.x+fx*42+rx*(lz+lookSide), player.y+0.85,
              player.pos.z+fz*42+rz*(lz+lookSide));
     camPos.copy(desired);
@@ -2670,11 +2673,9 @@ function updateCamera(dt, tNow){
   } else {
     var dist=camMode===0?9.6:6.6, height=camMode===0?3.15:1.4;
     dist+=Math.abs(player.speed)*0.055;
-    /* camera swings toward velocity direction while drifting */
-    var velAng=Math.atan2(player.vx,player.vz);
-    var driftYaw=Math.abs(player.speed)>3
-      ? clamp(wrapAngle(velAng-player.heading),-0.6,0.6) : 0;
-    var camHeading=player.heading+driftYaw*0.45;
+    /* chase camera stays planted behind the car's heading, like a real
+       follow cam: no sideways swing, the car simply drives where it points */
+    var camHeading=player.heading;
     var cfx=Math.sin(camHeading), cfz=Math.cos(camHeading);
     desired.set(player.pos.x-cfx*dist, player.y+height, player.pos.z-cfz*dist);
     var gh=groundHeight(desired.x,desired.z,desired.y);
@@ -2716,7 +2717,6 @@ function updateCamera(dt, tNow){
 
 /* ================= game state ================= */
 var score=0, best=0, combo=0, comboTimer=0, nos=60, nosActive=false, shake=0;
-var driftChain=0, driftIdle=0;
 var popupTimer=0;
 function showPopup(text){
   var el=document.getElementById('popup');
@@ -2738,9 +2738,7 @@ function resetCar(silent){
     player.pos.z=r.z1+r.dz*u+(r.dx)*laneOff;
     player.y=roadHeightAt(r,u);
   }
-  player.speed=0; player.steer=0; shake=0;
-  player.vx=0; player.vz=0; player.latVel=0; player.drifting=false;
-  player.pitch=0; player.roll=0;
+  resetPlayerDynamics(); shake=0;
   camPos.set(player.pos.x-Math.sin(player.heading)*11, player.y+4.3,
              player.pos.z-Math.cos(player.heading)*11);
   if(!silent) showPopup('返返路面啦');
@@ -2787,17 +2785,18 @@ var smokePool=[];
   }
 })();
 var smokeIdx=0, smokeAcc=0;
-function spawnSmoke(dt){
-  smokeAcc+=dt*46;
+function spawnSmoke(dt, intensity, frontAxle){
+  smokeAcc+=dt*46*(intensity||1);
   var fx=Math.sin(player.heading), fz=Math.cos(player.heading);
+  var axle=frontAxle?1.42:-1.42;
   while(smokeAcc>=1){
     smokeAcc-=1;
     var p=smokePool[smokeIdx++%smokePool.length];
     var side=Math.random()<0.5?-0.86:0.86;
     p.sp.position.set(
-      player.pos.x-fx*1.42+(-fz)*side+rand(-0.2,0.2),
+      player.pos.x+fx*axle+(-fz)*side+rand(-0.2,0.2),
       player.y+0.32,
-      player.pos.z-fz*1.42+fx*side+rand(-0.2,0.2));
+      player.pos.z+fz*axle+fx*side+rand(-0.2,0.2));
     p.vx=player.vx*0.25+rand(-0.7,0.7); p.vz=player.vz*0.25+rand(-0.7,0.7);
     p.vy=rand(0.8,1.9);
     p.life=0; p.maxLife=rand(0.7,1.4); p.size=rand(0.9,1.6);
@@ -2817,102 +2816,158 @@ function stepSmoke(dt){
   });
 }
 
-/* ================= physics ================= */
+/* ================= physics =================
+   Grip-first road-car model (R35 GT-R, wheelbase 2.78 m):
+   - pedals and the steering rack move at finite, human speeds;
+   - road-wheel angle is speed-sensitive (big lock parking, tiny at speed)
+     and self-centres when released;
+   - yaw comes from the bicycle model, capped by a tyre friction ellipse:
+     asking for more corner than the tyres have gives gentle understeer
+     (runs wide, scrubs speed), never a spin or a slide;
+   - sideways velocity is killed almost immediately by tyre grip, so the
+     car travels where it points. Only a full-lock full-throttle launch
+     or a hard kerb/impact breaks traction, briefly. */
 function stepPlayer(dt){
-  /* decompose world velocity into forward / lateral for drift physics */
-  var f0x=Math.sin(player.heading), f0z=Math.cos(player.heading);
-  player.speed=player.vx*f0x+player.vz*f0z;
-  player.latVel=player.vx*(-f0z)+player.vz*f0x;
-  var steerTarget=(input.left?1:0)-(input.right?1:0);
-  var steerSpeed=steerTarget!==0?3.4:4.6;
-  player.steer+=clamp(steerTarget-player.steer, -steerSpeed*dt, steerSpeed*dt);
+  var speedBefore=player.speed;
+  var speedAbsBefore=Math.abs(speedBefore);
 
-  nosActive=input.nos && nos>0.5 && player.speed>2;
-  if(nosActive) nos=Math.max(0,nos-30*dt);
+  /* ---- pedals: smoothed, brake cuts the throttle ---- */
+  var throttleTarget=(input.gas&&!input.brake&&!input.emergencyBrake&&
+                      !input.reverse&&!input.brakeRev)?1:0;
+  var tRate=throttleTarget>player.throttle?3.4:6.5;
+  player.throttle+=clamp(throttleTarget-player.throttle,-tRate*dt,tRate*dt);
+  var brakeTarget=(input.brake||input.emergencyBrake||
+                   ((input.brakeRev||input.reverse)&&player.speed>0.5))?1:0;
+  var bRate=brakeTarget>player.brakePedal?5.5:7;
+  player.brakePedal+=clamp(brakeTarget-player.brakePedal,-bRate*dt,bRate*dt);
+  var reverseTarget=((input.brakeRev||input.reverse)&&player.speed<=0.5)?1:0;
+  var rRate=reverseTarget>player.reversePedal?3.5:6;
+  player.reversePedal+=clamp(reverseTarget-player.reversePedal,-rRate*dt,rRate*dt);
+
+  /* ---- NOS: straight-line surge, steering goes heavy while it burns ---- */
+  nosActive=input.nos&&input.gas&&nos>0.5&&player.speed>2&&player.brakePedal<0.1;
+  if(nosActive) nos=Math.max(0,nos-26*dt);
   else nos=Math.min(100,nos+2.2*dt);
 
-  var maxSpeed=nosActive?79:58;
-  if(input.gas){
-    var accel=15.5*(1-clamp(player.speed/maxSpeed,0,1)*0.82)+(nosActive?13:0);
-    player.speed+=accel*dt;
-  }
-  if(input.brake||input.handbrake){
-    var brakeRate=input.handbrake?36:27;
-    if(player.speed>0) player.speed=Math.max(0,player.speed-brakeRate*dt);
-    else if(player.speed<0) player.speed=Math.min(0,player.speed+brakeRate*dt);
-  }
-  if(input.brakeRev){
-    if(player.speed>0.6) player.speed-=27*dt;
-    else player.speed=Math.max(-13, player.speed-9*dt);
-  }
-  if(input.reverse){
-    if(player.speed>0.6) player.speed-=27*dt;
-    else player.speed=Math.max(-13, player.speed-9*dt);
-  }
-  // drag + rolling resistance
-  player.speed-=player.speed*0.16*dt;
-  if(!input.gas&&!input.brake&&!input.brakeRev&&!input.reverse&&!input.handbrake){
-    var dec=2.4*dt;
-    player.speed=Math.abs(player.speed)<=dec?0:player.speed-Math.sign(player.speed)*dec;
-  }
-  player.speed=clamp(player.speed,-13,82);
-
-  // off-road drag
+  /* ---- surface ---- */
   var onRoad=nearestRoadName(player.pos.x,player.pos.z,player.y);
   var offRoad=!onRoad || Math.abs(roadLocal(onRoad,player.pos.x,player.pos.z).v)>onRoad.width/2+1;
-  if(offRoad && player.y<3){
-    player.speed-=player.speed*0.85*dt;
-    if(Math.abs(player.speed)>8) shake=Math.max(shake,0.14);
+  var muG=(offRoad&&player.y<3)?6.2:10.6; // tyre grip limit, m/s^2
+
+  /* ---- steering rack: finite speed, speed-sensitive lock, self-centring ---- */
+  var steerTarget=(input.left?1:0)-(input.right?1:0);
+  var maxLock=0.042+0.498*Math.exp(-speedAbsBefore/9.5); // 0.54 rad parking -> 0.043 highway
+  if(nosActive) maxLock*=0.92;
+  var targetAngle=steerTarget*maxLock;
+  var rackRate=steerTarget===0
+    ? 1.12+Math.min(speedAbsBefore,30)*0.012          // self-centring
+    : 0.95-Math.min(speedAbsBefore,40)*0.008;          // winding lock on
+  if(nosActive) rackRate*=0.72;
+  player.steerAngle+=clamp(targetAngle-player.steerAngle,-rackRate*dt,rackRate*dt);
+  player.steer=clamp(player.steerAngle/0.54,-1,1);
+  var lock=player.steerAngle;
+
+  /* ---- bicycle model: desired yaw + lateral acceleration ---- */
+  var wheelbase=2.78;
+  var desiredYaw=speedAbsBefore>0.05
+    ? player.speed/wheelbase*Math.tan(lock) : 0;
+  var desiredLat=player.speed*desiredYaw;
+
+  /* ---- longitudinal forces ---- */
+  var longAccel=0;
+  var maxSpeed=nosActive?79:58;
+  if(player.throttle>0&&player.speed>-0.1){
+    var speedRatio=clamp(player.speed/maxSpeed,0,1);
+    var engineAccel=10.8*Math.pow(Math.max(0,1-speedRatio),0.62);
+    if(nosActive) engineAccel+=6.8*Math.max(0,1-player.speed/82);
+    /* friction ellipse: cornering hard leaves less grip to accelerate */
+    var latDemand=Math.min(Math.abs(desiredLat),muG*0.98);
+    var longCap=muG*1.15*Math.sqrt(Math.max(0.05,1-Math.pow(latDemand/muG,2)));
+    if(offRoad&&player.y<3) longCap=Math.min(longCap,4.2);
+    longAccel+=player.throttle*Math.min(engineAccel,longCap);
+  }
+  if(player.reversePedal>0) longAccel-=player.reversePedal*3.4; // gentle reverse drive
+  if(player.brakePedal>0&&speedAbsBefore>0.02){
+    var brakeForce=(input.emergencyBrake?11.2:9.6)*player.brakePedal;
+    longAccel-=Math.sign(player.speed)*brakeForce;
+  }
+  if(speedAbsBefore>0.02){
+    var drag=0.22+0.00032*player.speed*player.speed;      // rolling + aero
+    if(player.throttle<0.05&&player.speed>0)
+      drag+=0.65+player.speed*0.016;                       // engine braking
+    if(offRoad&&player.y<3) drag+=1.5+speedAbsBefore*0.055;
+    longAccel-=Math.sign(player.speed)*drag;
+  }
+  if(offRoad&&player.y<3&&speedAbsBefore>8) shake=Math.max(shake,0.1);
+
+  /* ---- the one easy way to break traction: full lock + full throttle
+         from a standstill. Everything else just grips. ---- */
+  var launchSlip=player.throttle>0.88&&Math.abs(lock)>0.34&&
+                 speedAbsBefore<5.5&&player.speed>=0;
+  if(launchSlip){
+    player.tractionLoss=Math.max(player.tractionLoss,0.62);
+    longAccel*=0.78;
+  } else {
+    player.tractionLoss*=Math.exp(-dt*3.4); // recovers in well under a second
+    if(player.tractionLoss<0.01) player.tractionLoss=0;
   }
 
-  // handbrake / drift: kills rear grip, scrubs speed, sharpens rotation
-  var handbrakeOn=input.drift||input.handbrake;
-  if(handbrakeOn && player.speed>4) player.speed-=player.speed*0.55*dt;
-  // steering: bicycle model, max lock shrinks with speed
+  /* ---- lateral grip limit: too fast into a corner = understeer ---- */
+  var gripMu=muG*(1-player.tractionLoss*0.38);
+  var longFrac=Math.min(Math.abs(longAccel)/(gripMu*1.15),1);
+  var availableLat=gripMu*Math.sqrt(Math.max(0.16,1-longFrac*longFrac));
+  var effectiveYaw=desiredYaw, understeerTarget=0;
+  if(speedAbsBefore>1&&Math.abs(desiredLat)>availableLat){
+    effectiveYaw=Math.sign(desiredYaw)*availableLat/speedAbsBefore;
+    understeerTarget=clamp((Math.abs(desiredLat)-availableLat)/
+                           Math.max(4,availableLat),0,1);
+    /* front tyres scrub: pushing wide costs speed */
+    if(speedAbsBefore>4)
+      longAccel-=Math.sign(player.speed)*
+        Math.min(3.2,(Math.abs(desiredLat)-availableLat)*0.16);
+  }
+  player.understeer=lerp(player.understeer,understeerTarget,1-Math.exp(-dt*7));
+  player.longAccel=lerp(player.longAccel,clamp(longAccel,-14,14),
+                        1-Math.exp(-dt*6));
+
+  /* ---- integrate speed (brakes stop the car, they never reverse it) ---- */
+  var newSpeed=player.speed+longAccel*dt;
+  if((player.speed>0&&newSpeed<0&&player.reversePedal<0.05)||
+     (player.speed<0&&newSpeed>0&&player.throttle<0.05)) newSpeed=0;
+  player.speed=clamp(newSpeed,-6,82); // reverse capped at ~22 km/h
   var speedAbs=Math.abs(player.speed);
-  var maxLock=lerp(0.58,0.155,clamp(speedAbs/58,0,1))*(handbrakeOn?1.5:1);
-  var lock=player.steer*maxLock;
-  if(speedAbs>0.15){
-    var yawRate=player.speed/2.85*Math.tan(lock);
-    yawRate=clamp(yawRate,-1.9,1.9);
-    player.heading=wrapAngle(player.heading+yawRate*dt);
+
+  /* ---- yaw inertia: the nose follows the rack with a hint of weight ---- */
+  var yawResponse=lerp(8.5,5.2,clamp(speedAbs/45,0,1));
+  if(player.tractionLoss>0.3) yawResponse*=0.75;
+  player.yawRate=lerp(player.yawRate,effectiveYaw,1-Math.exp(-dt*yawResponse));
+  if(speedAbs<0.08) player.yawRate*=Math.exp(-dt*10);
+  var headingMid=player.heading+player.yawRate*dt*0.5;
+  player.heading=wrapAngle(player.heading+player.yawRate*dt);
+  player.latAccel=lerp(player.latAccel,player.speed*player.yawRate,
+                       1-Math.exp(-dt*6));
+
+  /* ---- sideways velocity: tyres kill it almost at once ---- */
+  var gripRate=lerp(16,2.8,player.tractionLoss);
+  player.latVel*=Math.exp(-gripRate*dt);
+  if(launchSlip){ // rear steps out a little, then the AWD sorts it out
+    player.latVel+=Math.sign(lock)*dt*4.4*(1-speedAbsBefore/7);
+    player.latVel=clamp(player.latVel,-2.1,2.1);
   }
-  var fx=Math.sin(player.heading), fz=Math.cos(player.heading);
-  /* lateral grip: velocity re-decomposed in the new heading frame, then
-     the sideways part decays — slowly while handbraking, so the car slides */
-  var fSpeed=player.vx*fx+player.vz*fz;
-  var lat=player.vx*(-fz)+player.vz*fx;
-  var grip=handbrakeOn?1.35:8.5;
-  if(!handbrakeOn && speedAbs>34 && Math.abs(player.steer)>0.85) grip=4.2; // power slide
-  lat*=Math.exp(-grip*dt);
-  /* keep the accel/brake model's forward speed, but never let a heading
-     change invent energy: blend toward the decomposed value while sliding */
-  if(Math.abs(lat)>1.2) player.speed=lerp(player.speed,fSpeed,0.55);
-  player.latVel=lat;
-  player.drifting=Math.abs(lat)>3.4 && speedAbs>9;
-  if(player.drifting){
-    driftChain+=Math.abs(lat)*speedAbs*dt*0.55;
-    driftIdle=0;
-    spawnSmoke(dt);
-  } else if(input.gas && handbrakeOn && speedAbs<7){
-    spawnSmoke(dt); // burnout
-  }
-  if(!player.drifting && driftChain>0){
-    driftIdle+=dt;
-    if(driftIdle>1.1){
-      var driftGain=Math.round(driftChain);
-      if(driftGain>=40){
-        score+=driftGain; best=Math.max(best,score);
-        nos=Math.min(100,nos+driftGain*0.05);
-        showPopup('飄移 +'+driftGain);
-        chime();
-      }
-      driftChain=0; driftIdle=0;
-    }
-  }
+  if(Math.abs(player.latVel)<0.01) player.latVel=0;
+  player.tyreSlip=clamp(Math.max(player.understeer*0.85,
+                                 player.tractionLoss),0,1);
+  if(player.tractionLoss>0.35&&speedAbs>1)
+    spawnSmoke(dt,player.tractionLoss,false);
+  else if(player.understeer>0.55&&speedAbs>9)
+    spawnSmoke(dt,player.understeer*0.55,true);
+
+  /* ---- translate along the bicycle path: where it points is where it goes ---- */
+  var fx=Math.sin(headingMid), fz=Math.cos(headingMid);
   var rx=-fz, rz=fx;
-  player.vx=fx*player.speed+rx*lat;
-  player.vz=fz*player.speed+rz*lat;
+  var avgSpeed=(speedBefore+player.speed)*0.5;
+  player.vx=fx*avgSpeed+rx*player.latVel;
+  player.vz=fz*avgSpeed+rz*player.latVel;
   var nx=player.pos.x+player.vx*dt;
   var nz=player.pos.z+player.vz*dt;
   nx=clamp(nx,-1480,1480); nz=clamp(nz,-860,860);
@@ -2921,7 +2976,9 @@ function stepPlayer(dt){
   var gh=groundHeight(nx,nz,player.y);
   if(gh===null){
     if(speedAbs>6){ shake=Math.max(shake,0.5); thud(); }
-    player.speed*=0.35;
+    if(speedAbs>9) player.tractionLoss=Math.max(player.tractionLoss,0.5);
+    player.speed*=0.62;
+    player.latVel*=0.45;
     nx=player.pos.x; nz=player.pos.z;
     gh=player.y;
   }
@@ -2942,31 +2999,36 @@ function stepPlayer(dt){
         var d=Math.sqrt(d2)||0.001;
         if(d<0.01){ dx=0; dz=1; d=1; }
         player.pos.x=cx+dx/d*R; player.pos.z=cz+dz/d*R;
-        if(speedAbs>7){ shake=Math.max(shake,0.65); thud(); combo=0; if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; } }
-        player.speed*=0.42;
+        if(speedAbs>7){
+          shake=Math.max(shake,0.65); thud(); combo=0;
+          player.tractionLoss=Math.max(player.tractionLoss,0.5);
+          var normalLat=(dx/d)*rx+(dz/d)*rz;
+          player.latVel=clamp(player.latVel+
+            normalLat*Math.min(2.4,speedAbs*0.09),-3,3);
+          if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; }
+        }
+        player.speed*=0.45;
+        player.latVel*=0.65;
       }
     }
   }
   /* re-sync world velocity after any collision speed changes */
-  player.vx=fx*player.speed+rx*player.latVel;
-  player.vz=fz*player.speed+rz*player.latVel;
+  var ffx=Math.sin(player.heading), ffz=Math.cos(player.heading);
+  player.vx=ffx*player.speed+(-ffz)*player.latVel;
+  player.vz=ffz*player.speed+ffx*player.latVel;
   // LRT track bed is rough but passable; tram collision handled with traffic
 
-  // pitch from slope + weight transfer, roll from steering load
-  var ahead=groundHeight(player.pos.x+fx*2.4,player.pos.z+fz*2.4,player.y);
-  var behind=groundHeight(player.pos.x-fx*2.4,player.pos.z-fz*2.4,player.y);
+  /* ---- body motion: squat, nose dive, roll from real accelerations ---- */
+  var ahead=groundHeight(player.pos.x+ffx*2.4,player.pos.z+ffz*2.4,player.y);
+  var behind=groundHeight(player.pos.x-ffx*2.4,player.pos.z-ffz*2.4,player.y);
   var slopePitch=(ahead!==null&&behind!==null)?Math.atan2(ahead-behind,4.8):0;
-  var accelNow=dt>0?(player.speed-(player.prevSpeed||0))/dt:0;
-  player.prevSpeed=player.speed;
-  player.accelSm=lerp(player.accelSm||0,clamp(accelNow,-30,20),1-Math.exp(-dt*5));
-  var targetPitch=slopePitch+clamp(player.accelSm*0.0016,-0.035,0.028);
-  player.pitch=lerp(player.pitch,targetPitch,1-Math.exp(-dt*7));
-  var targetRoll=clamp(-player.steer*clamp(speedAbs/40,0,1)*0.055
-                       -player.latVel*0.004,-0.07,0.07);
-  player.roll=lerp(player.roll,targetRoll,1-Math.exp(-dt*6));
+  var targetPitch=slopePitch+clamp(player.longAccel*0.0032,-0.045,0.038);
+  player.pitch=lerp(player.pitch,targetPitch,1-Math.exp(-dt*4.8));
+  var targetRoll=clamp(-player.latAccel*0.006-player.latVel*0.003,-0.075,0.075);
+  player.roll=lerp(player.roll,targetRoll,1-Math.exp(-dt*5.2));
   /* suspension: small fast bounce scaled by speed, rougher off-road */
-  player.bouncePhase=(player.bouncePhase||0)+speedAbs*dt*1.9;
-  var bounceAmp=clamp(speedAbs/45,0,1)*(offRoad&&player.y<3?0.05:0.013);
+  player.bouncePhase+=speedAbs*dt*1.9;
+  var bounceAmp=clamp(speedAbs/45,0,1)*(offRoad&&player.y<3?0.04:0.008);
   var bounceY=Math.sin(player.bouncePhase)*bounceAmp+
               Math.sin(player.bouncePhase*2.7)*bounceAmp*0.4;
 
@@ -2980,7 +3042,7 @@ function stepPlayer(dt){
     w.userData.spin.rotation.z-=wheelSpin;
   });
   frontWheelL.rotation.y=lock; frontWheelR.rotation.y=lock;
-  if(cockpitWheelSpin) cockpitWheelSpin.rotation.x=-player.steer*2.35;
+  if(cockpitWheelSpin) cockpitWheelSpin.rotation.x=-lock*5.2;
   carGroup.userData.flames.forEach(function(f,i){
     f.visible=nosActive;
     if(nosActive){ var s=rand(0.75,1.35); f.scale.set(s,rand(0.8,1.25),rand(0.8,1.25)); }
@@ -3023,7 +3085,7 @@ function stepTraffic(dt){
       var d=Math.hypot(ddx,ddz);
       var relSpeed=Math.abs(player.speed)-v.speed;
       if(d<2.6){
-        if(Math.abs(player.speed)>6){ shake=Math.max(shake,0.8); thud(); combo=0; if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; }
+        if(Math.abs(player.speed)>6){ shake=Math.max(shake,0.8); thud(); combo=0; player.tractionLoss=Math.max(player.tractionLoss,0.45); if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; }
           showPopup('撞車啦！小心啲'); }
         player.speed=Math.min(player.speed, v.speed*0.6);
         player.vx*=0.45; player.vz*=0.45; player.latVel*=0.4;
@@ -3052,7 +3114,7 @@ function stepTraffic(dt){
     }
     // tram is solid
     if(started && player.y<3 && Math.abs(player.pos.z-t.z)<2.6 && Math.abs(player.pos.x-t.x-6.5*t.dir)<13){
-      if(Math.abs(player.speed)>6){ shake=Math.max(shake,0.8); thud(); combo=0; if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; }
+      if(Math.abs(player.speed)>6){ shake=Math.max(shake,0.8); thud(); combo=0; player.tractionLoss=Math.max(player.tractionLoss,0.45); if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=16; }
         showPopup('撞到輕鐵啦！'); }
       player.speed*=0.3; player.vx*=0.3; player.vz*=0.3; player.latVel*=0.3;
       player.pos.z=t.z+(player.pos.z>t.z?2.7:-2.7);
@@ -3541,7 +3603,8 @@ function stepUber(dt){
   if(uber.state==='settling') return;
   /* active trip */
   uber.tripTime+=dt;
-  if(player.drifting) uber.comfort-=dt*7;
+  if(player.understeer>0.5||player.tractionLoss>0.4) uber.comfort-=dt*5;
+  if(Math.abs(player.latAccel)>8.5) uber.comfort-=dt*2;
   if(Math.abs(player.speed)*3.6>150) uber.comfort-=dt*3;
   var target=uber.state==='toPickup'?uber.order.pickup:uber.order.drop;
   var d=dist2D(player.pos.x,player.pos.z,target.x,target.z);
@@ -3630,8 +3693,7 @@ function stepUber(dt){
 var elNos=document.getElementById('nosBar'),
     elScore=document.getElementById('scoreVal'), elBest=document.getElementById('bestVal'),
     elCombo=document.getElementById('comboVal'),
-    elStreet=document.getElementById('streetName'), elStreetSub=document.getElementById('streetSub'),
-    elDrift=document.getElementById('driftVal');
+    elStreet=document.getElementById('streetName'), elStreetSub=document.getElementById('streetSub');
 var gauge=document.getElementById('gauge'), gaugeCtx=gauge.getContext('2d');
 var lastStreet='';
 function gearFor(kmh){
@@ -3707,7 +3769,7 @@ function drawGauge(){
   g.fillText(String(Math.round(kmh)), cx, cy+62);
   g.fillStyle='#a9b8c9'; g.font='700 19px system-ui,sans-serif';
   g.fillText('km/h', cx, cy+94);
-  g.fillStyle=player.drifting?'#7ee7ff':'#ffd21f';
+  g.fillStyle=player.tyreSlip>0.55?'#7ee7ff':'#ffd21f';
   g.font='900 34px system-ui,sans-serif';
   g.fillText(gearFor(kmh), cx, cy-58);
 }
@@ -3720,10 +3782,6 @@ function updateHUD(dt){
   elScore.textContent=score;
   elBest.textContent=best;
   elCombo.textContent=combo>1?('連擊 x'+combo+' · '):'';
-  if(driftChain>=40){
-    elDrift.textContent='飄移 +'+Math.round(driftChain);
-    elDrift.style.opacity='1';
-  } else elDrift.style.opacity='0';
   if(comboTimer>0){ comboTimer-=dt; if(comboTimer<=0) combo=0; }
   var r=nearestRoadName(player.pos.x,player.pos.z,player.y);
   var name=r?r.name:'元朗', sub=r?r.sub:'YUEN LONG';
@@ -3880,8 +3938,7 @@ function applySpawn(idx){
   player.pos.set(st.x,0,st.z);
   player.heading=st.heading;
   player.y=st.y;
-  player.speed=0; player.steer=0; player.vx=0; player.vz=0;
-  player.latVel=0; player.drifting=false; player.pitch=0; player.roll=0;
+  resetPlayerDynamics();
   shake=0;
   carGroup.position.set(st.x,st.y,st.z);
   carGroup.rotation.y=st.heading-Math.PI/2;
@@ -4022,7 +4079,8 @@ document.getElementById('pauseSoundBtn').addEventListener('click', toggleSound);
 document.getElementById('pauseTimeBtn').addEventListener('click', cycleTime);
 applySpawn(selectedStart);
 drawCluster();
-window.__ylgtr={ player:player, starts:STARTS, spawn:applySpawn,
+window.__ylgtr={ player:player, input:input, step:stepPlayer,
+  starts:STARTS, spawn:applySpawn,
   start:startGame, cam:cycleCamera, roads:roads,
   groundHeight:groundHeight, nearest:nearestRoadSegment };
 window.addEventListener('resize', function(){
