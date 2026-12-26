@@ -276,7 +276,7 @@
   </div>
   <div id="earnBox" class="plate">
     <div id="earnVal">$0</div>
-    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單</div>
+    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單 · v7</div>
   </div>
   <div id="orderCard" class="hidden">
     <div class="ocTop"><span id="ocTitle">● 新訂單 · 元朗</span><span id="ocTimer">15 秒</span></div>
@@ -424,12 +424,12 @@ container.appendChild(renderer.domElement);
 
 var scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fc7e8);
-scene.fog = new THREE.Fog(0x9fc7e8, 300, 1250);
+scene.fog = new THREE.Fog(0x9fc7e8, 380, 1400);
 var camera = new THREE.PerspectiveCamera(57, window.innerWidth/window.innerHeight, 0.25, 1700);
 
-var hemi = new THREE.HemisphereLight(0xcfe6ff, 0x5d6b55, 0.95);
+var hemi = new THREE.HemisphereLight(0xcfe6ff, 0x5d6b55, 1.1);
 scene.add(hemi);
-var sun = new THREE.DirectionalLight(0xfff2dd, 2.2);
+var sun = new THREE.DirectionalLight(0xfff2dd, 2.55);
 sun.position.set(120, 180, 60);
 sun.castShadow = true;
 sun.shadow.mapSize.set(LOWFX?1024:1536,LOWFX?1024:1536);
@@ -439,39 +439,12 @@ sun.shadow.camera.top=50; sun.shadow.camera.bottom=-50;
 sun.shadow.camera.near=10; sun.shadow.camera.far=480;
 sun.shadow.bias=-0.0006;
 scene.add(sun); scene.add(sun.target);
-/* image-based lighting from a little outdoor sky scene, so paint / glass /
-   chrome reflect blue sky above, a bright sun spot and dark ground below
-   (a room environment made the car look like a toy indoors) */
-var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||
-  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-try{
-  if(IS_IOS) throw new Error('skip PMREM on iOS');
-  var envScene=new THREE.Scene();
-  var envSky=new THREE.Mesh(new THREE.SphereGeometry(50,24,16),
-    new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false,
-      vertexShader:'varying vec3 vDir; void main(){ vDir=normalize(position);'+
-        ' gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader:'varying vec3 vDir; void main(){ float h=clamp(vDir.y,-1.0,1.0);'+
-        ' vec3 col=mix(vec3(0.16,0.17,0.18),vec3(0.75,0.84,0.92),smoothstep(-0.25,0.08,h));'+
-        ' col=mix(col,vec3(0.16,0.36,0.68),smoothstep(0.08,0.75,h));'+
-        ' gl_FragColor=vec4(col*0.85,1.0); }' }));
-  envScene.add(envSky);
-  var envSun=new THREE.Mesh(new THREE.SphereGeometry(4.5,16,12),
-    new THREE.MeshBasicMaterial({ color:new THREE.Color(2.6,2.35,1.9) }));
-  envSun.position.set(24,34,12); envScene.add(envSun);
-  /* pale slabs around the horizon: buildings/street bounce in the paint */
-  for(var ei=0;ei<10;ei++){
-    var ea=ei/10*Math.PI*2;
-    var slab=new THREE.Mesh(new THREE.BoxGeometry(9,rand(7,15),2),
-      new THREE.MeshBasicMaterial({ color:new THREE.Color(
-        rand(0.32,0.55),rand(0.34,0.53),rand(0.32,0.5)) }));
-    slab.position.set(Math.cos(ea)*38,4,Math.sin(ea)*38);
-    slab.lookAt(0,4,0); envScene.add(slab);
-  }
-  var pmrem=new THREE.PMREMGenerator(renderer);
-  scene.environment=pmrem.fromScene(envScene, 0.04).texture;
-  pmrem.dispose();
-}catch(e){}
+/* NO scene.environment / PMREM anywhere: on iOS WebKit the PMREM
+   half-float env texture blows out every MeshStandardMaterial to pale
+   cyan (car/road/ground/buildings vanish, only MeshBasicMaterial bits
+   stay visible), and UA detection missed the user's browser. The scene
+   is lit by hemisphere + ambient + directional sun only. */
+scene.add(new THREE.AmbientLight(0xbfd4e6, 0.32));
 /* gradient sky dome + soft clouds + stars (recoloured per time of day) */
 var skyUniforms={
   topColor:{ value:new THREE.Color(0x3d7dc4) },
@@ -1164,7 +1137,7 @@ for(var i=0;i<44;i++){
   scene.add(mall);
   colliders.push({minX:274,maxX:370,minZ:46,maxZ:98,maxY:30});
   var glass=new THREE.Mesh(new THREE.BoxGeometry(97,10,53),
-    new THREE.MeshStandardMaterial({ color:0x2e5f7a, roughness:.15, metalness:.6,
+    new THREE.MeshStandardMaterial({ color:0x2e5f7a, roughness:.15, metalness:.25,
       emissive:0x9fd4ff, emissiveIntensity:.12 }));
   glass.position.set(322,8,72); scene.add(glass);
   var s=signMesh('YOHO MALL 形點','YUEN LONG STATION 元朗站','#123a5c','#ffffff',52,7);
@@ -1188,7 +1161,7 @@ for(var i=0;i<44;i++){
     y+=hh+1.6;
   }
   var spire=new THREE.Mesh(new THREE.ConeGeometry(1.1,6,8),
-    new THREE.MeshStandardMaterial({ color:0xc9a227, roughness:.4, metalness:.7 }));
+    new THREE.MeshStandardMaterial({ color:0xc9a227, roughness:.4, metalness:.25 }));
   spire.position.y=y+2.6; g.add(spire);
   g.position.set(415,0,185);
   scene.add(g);
@@ -1256,7 +1229,7 @@ var lrtGreen=new THREE.MeshStandardMaterial({ color:0x0e7a3d, roughness:.5, meta
   ballast.material.map.repeat.set(90,1); ballast.material.map.needsUpdate=true;
   ballast.rotation.x=-Math.PI/2; ballast.position.set(0,0.06,16.5);
   ballast.receiveShadow=true; scene.add(ballast);
-  var railMat=new THREE.MeshStandardMaterial({ color:0xb9c2c9, roughness:.3, metalness:.9 });
+  var railMat=new THREE.MeshStandardMaterial({ color:0xb9c2c9, roughness:.3, metalness:.25 });
   [14.6,18.4].forEach(function(zc){
     [-0.75,0.75].forEach(function(off){
       var rail=new THREE.Mesh(new THREE.BoxGeometry(900,0.14,0.09), railMat);
@@ -1275,7 +1248,7 @@ var lrtGreen=new THREE.MeshStandardMaterial({ color:0x0e7a3d, roughness:.5, meta
   }
   scene.add(inst);
   // overhead wire poles + wires
-  var poleMat=new THREE.MeshStandardMaterial({ color:0x555c61, roughness:.6, metalness:.6 });
+  var poleMat=new THREE.MeshStandardMaterial({ color:0x555c61, roughness:.6, metalness:.25 });
   var wirePts=[];
   var polePts=[]; for(var px=-440;px<=440;px+=40) polePts.push(px);
   var lrtPoles=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14,0.18,6.4,7), poleMat, polePts.length);
@@ -1335,7 +1308,7 @@ function buildTram(){
       g2.fillStyle='rgba(255,217,138,.85)';
       for(var j=0;j<10;j++) if(j%3!==1) g2.fillRect(j*(w2/10)+8,10,w2/10-16,h2-20);
     });
-    var winMat=new THREE.MeshStandardMaterial({ map:winTex, roughness:.15, metalness:.4,
+    var winMat=new THREE.MeshStandardMaterial({ map:winTex, roughness:.15, metalness:.25,
       emissiveMap:winTex, emissive:0xffd98a, emissiveIntensity:.25 });
     [-1,1].forEach(function(side){
       var win=new THREE.Mesh(new THREE.PlaneGeometry(11.9,0.95), winMat);
@@ -1384,7 +1357,7 @@ trams.forEach(function(t){ t.mesh.position.set(t.x,0.12,t.z); scene.add(t.mesh);
 /* ================= street furniture ================= */
 var lampHeadMat=new THREE.MeshStandardMaterial({ color:0xfff3cf, emissive:0xffdf9e, emissiveIntensity:0 });
 (function streetLights(){
-  var poleMat=new THREE.MeshStandardMaterial({ color:0x4b5257, roughness:.6, metalness:.6 });
+  var poleMat=new THREE.MeshStandardMaterial({ color:0x4b5257, roughness:.6, metalness:.25 });
   var spots=[];
   function lamp(x,z,y,armDir){ spots.push([x,y,z,armDir]); }
   for(var x=-420;x<=420;x+=42){ lamp(x,-13.4,0,1); lamp(x+21,25.5,0,-1); }
@@ -1468,7 +1441,7 @@ var lampHeadMat=new THREE.MeshStandardMaterial({ color:0xfff3cf, emissive:0xffdf
 /* traffic lights */
 var trafficLights=[];
 (function buildTrafficLights(){
-  var poleMat=new THREE.MeshStandardMaterial({ color:0x2e3438, roughness:.6, metalness:.5 });
+  var poleMat=new THREE.MeshStandardMaterial({ color:0x2e3438, roughness:.6, metalness:.25 });
   function light(x,z,rotY,phase){
     var g=new THREE.Group();
     var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,4.6,8), poleMat);
@@ -1500,7 +1473,7 @@ var trafficLights=[];
 function gantry(x,z,y,rotY,text,sub,span){
   span=span||9.5;
   var g=new THREE.Group();
-  var poleMat=new THREE.MeshStandardMaterial({ color:0x6a7178, roughness:.55, metalness:.7 });
+  var poleMat=new THREE.MeshStandardMaterial({ color:0x6a7178, roughness:.55, metalness:.25 });
   [-span,span].forEach(function(off){
     var p=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,7.6,10), poleMat);
     p.position.set(off,3.8,0); g.add(p);
@@ -1521,7 +1494,7 @@ gantry(258,0,0,Math.PI/2,'元朗公路 入口 ↗','TO YUEN LONG HIGHWAY',13.5);
 /* street name signs */
 function streetSign(x,z,rotY,text,sub){
   var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,3.1,8),
-    new THREE.MeshStandardMaterial({ color:0x555c61, roughness:.6, metalness:.6 }));
+    new THREE.MeshStandardMaterial({ color:0x555c61, roughness:.6, metalness:.25 }));
   pole.position.set(x,1.55,z); scene.add(pole);
   var s=signMesh(text,sub,'#ffffff','#123a7a',4.6,1.15);
   s.position.set(x,3.1,z); s.rotation.y=rotY; scene.add(s);
@@ -1555,11 +1528,11 @@ var CAR_COLORS=[
 var paintMat=new THREE.MeshStandardMaterial({ color:CAR_COLORS[0].hex,
   metalness:Math.min(CAR_COLORS[0].metal,.25),
   roughness:Math.max(CAR_COLORS[0].rough,.34), envMapIntensity:.55 });
-var carbonMat=new THREE.MeshStandardMaterial({ color:0x101214, roughness:.42, metalness:.45,
+var carbonMat=new THREE.MeshStandardMaterial({ color:0x101214, roughness:.42, metalness:.25,
   envMapIntensity:.9 });
 var glassMat=new THREE.MeshStandardMaterial({ color:0x16242f, roughness:.16,
   metalness:.15, envMapIntensity:.6 });
-var chromeMat=new THREE.MeshStandardMaterial({ color:0xc9d2d9, roughness:.3, metalness:.6, envMapIntensity:.6 });
+var chromeMat=new THREE.MeshStandardMaterial({ color:0xc9d2d9, roughness:.3, metalness:.25, envMapIntensity:.6 });
 var tyreMat=new THREE.MeshStandardMaterial({ color:0x111315, roughness:.95 });
 
 function extrudeProfile(points, width, mat, bevel){
@@ -1686,10 +1659,10 @@ var treadTex=canvasTex(128,64,function(g,w,h){
 treadTex.repeat.set(6,1);
 var treadMat=new THREE.MeshStandardMaterial({ map:treadTex, roughness:.96 });
 var sidewallMat=new THREE.MeshStandardMaterial({ color:0x17191b, roughness:.92 });
-var rimMat=new THREE.MeshStandardMaterial({ color:0x3a3f45, roughness:.28, metalness:.95,
+var rimMat=new THREE.MeshStandardMaterial({ color:0x3a3f45, roughness:.28, metalness:.25,
   envMapIntensity:.6 });
-var brakeMat=new THREE.MeshStandardMaterial({ color:0xb9c0c6, roughness:.35, metalness:.9 });
-var caliperMat=new THREE.MeshStandardMaterial({ color:0xc8102e, roughness:.4, metalness:.3 });
+var brakeMat=new THREE.MeshStandardMaterial({ color:0xb9c0c6, roughness:.35, metalness:.25 });
+var caliperMat=new THREE.MeshStandardMaterial({ color:0xc8102e, roughness:.4, metalness:.25 });
 function buildWheel(r,w){
   var g=new THREE.Group();
   var tyre=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,36),
@@ -1706,7 +1679,7 @@ function buildWheel(r,w){
   var caliper=rbox(0.13,0.2,0.09,0.03,caliperMat);
   caliper.position.set(r*0.42,0.05,0); g.add(caliper);
   var barrel=new THREE.Mesh(new THREE.CylinderGeometry(r*0.66,r*0.66,w*0.7,28,1,true),
-    new THREE.MeshStandardMaterial({ color:0x22262a, roughness:.5, metalness:.8,
+    new THREE.MeshStandardMaterial({ color:0x22262a, roughness:.5, metalness:.25,
       side:THREE.DoubleSide }));
   barrel.rotation.x=Math.PI/2; g.add(barrel);
   for(var i=0;i<5;i++){
@@ -1792,7 +1765,7 @@ var roofSkinMesh=null, headerMesh=null;
     var mir=rbox(0.24,0.14,0.11,0.045,paintMat);
     mir.position.set(0.82,1.13,side*0.99); carGroup.add(mir);
     var mirGlass=new THREE.Mesh(new THREE.PlaneGeometry(0.19,0.1),
-      new THREE.MeshStandardMaterial({ map:mirrorTex, roughness:.05, metalness:.65,
+      new THREE.MeshStandardMaterial({ map:mirrorTex, roughness:.05, metalness:.25,
         envMapIntensity:.7 }));
     mirGlass.position.set(0.695,1.13,side*0.99); mirGlass.rotation.y=-Math.PI/2;
     carGroup.add(mirGlass);
@@ -1867,7 +1840,7 @@ var roofSkinMesh=null, headerMesh=null;
   var rvFrame=rbox(0.05,0.17,0.42,0.02,carbonMat);
   rvFrame.position.set(0.62,1.4,0.02); carGroup.add(rvFrame);
   var rvGlass=new THREE.Mesh(new THREE.PlaneGeometry(0.37,0.13),
-    new THREE.MeshStandardMaterial({ map:mirrorTex, roughness:.05, metalness:.65,
+    new THREE.MeshStandardMaterial({ map:mirrorTex, roughness:.05, metalness:.25,
       envMapIntensity:.7 }));
   rvGlass.position.set(0.59,1.4,0.02); rvGlass.rotation.y=-Math.PI/2;
   carGroup.add(rvGlass);
@@ -1880,7 +1853,7 @@ var roofSkinMesh=null, headerMesh=null;
   var splitter=rbox(0.62,0.11,1.78,0.04,carbonMat);
   splitter.position.set(2.22,0.17,0); carGroup.add(splitter);
   var grille=rbox(0.12,0.36,1.06,0.05,
-    new THREE.MeshStandardMaterial({ color:0x0c0e10, roughness:.6, metalness:.3 }));
+    new THREE.MeshStandardMaterial({ color:0x0c0e10, roughness:.6, metalness:.25 }));
   grille.position.set(2.37,0.52,0); grille.rotation.z=-0.1; carGroup.add(grille);
   var grilleBar=rbox(0.06,0.07,1.1,0.02,chromeMat);
   grilleBar.position.set(2.42,0.66,0); carGroup.add(grilleBar);
@@ -1894,7 +1867,7 @@ var roofSkinMesh=null, headerMesh=null;
     intake.position.set(2.3,0.4,side*0.7); intake.rotation.y=side*0.25; carGroup.add(intake);
     /* headlamp housing swept back along the fender */
     var housing=rbox(0.72,0.15,0.34,0.06,
-      new THREE.MeshStandardMaterial({ color:0x141a20, roughness:.2, metalness:.5,
+      new THREE.MeshStandardMaterial({ color:0x141a20, roughness:.2, metalness:.25,
         envMapIntensity:.6 }));
     housing.position.set(2.02,0.8,side*0.66);
     housing.rotation.y=side*-0.32; housing.rotation.z=-0.1; carGroup.add(housing);
@@ -1906,7 +1879,7 @@ var roofSkinMesh=null, headerMesh=null;
     [0.16,-0.14].forEach(function(off){
       var projector=new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.07,0.08,18),
         new THREE.MeshStandardMaterial({ color:0xdff2ff, emissive:0xaedcff,
-          emissiveIntensity:1.5, roughness:.1, metalness:.6 }));
+          emissiveIntensity:1.5, roughness:.1, metalness:.25 }));
       projector.rotation.z=Math.PI/2; projector.rotation.y=side*-0.32;
       projector.position.set(2.2+off*0.5,0.78,side*(0.62-off*0.28));
       carGroup.add(projector);
@@ -2051,7 +2024,7 @@ var rimCapTex=canvasTex(128,128,function(g,w,h){
   }
   g.fillStyle='#9aa4ac'; g.beginPath(); g.arc(64,64,9,0,Math.PI*2); g.fill();
 });
-var rimCapMat=new THREE.MeshStandardMaterial({ map:rimCapTex, roughness:.5, metalness:.6 });
+var rimCapMat=new THREE.MeshStandardMaterial({ map:rimCapTex, roughness:.5, metalness:.25 });
 var trafficTyreGeoCache={};
 function trafficWheel(r){
   var key=r.toFixed(2);
@@ -2184,7 +2157,7 @@ function buildBus(route){
     new THREE.MeshStandardMaterial({ color:0x2b2f33, roughness:.7 }));
   skirt.position.y=0.55; g.add(skirt);
   var shield=new THREE.Mesh(new THREE.BoxGeometry(0.1,1.5,2.2),
-    new THREE.MeshStandardMaterial({ color:0x1c2b38, roughness:.15, metalness:.5 }));
+    new THREE.MeshStandardMaterial({ color:0x1c2b38, roughness:.15, metalness:.25 }));
   shield.position.set(5.32,3.1,0); g.add(shield);
   var dest=signMesh(route,'元朗西','#14181c','#ffb020',1.7,0.62);
   dest.position.set(5.36,4.15,0); dest.rotation.y=Math.PI/2; g.add(dest);
@@ -2300,8 +2273,8 @@ function addTraffic(mesh, routeName, speed, startIdx, startT, y){
 /* ================= HK street details: bus stops, footbridges,
    railings, highway median, pedestrians ================= */
 (function streetDetails(){
-  var steel=new THREE.MeshStandardMaterial({ color:0x7d858d, roughness:.45, metalness:.75 });
-  var darkSteel=new THREE.MeshStandardMaterial({ color:0x3c434a, roughness:.55, metalness:.6 });
+  var steel=new THREE.MeshStandardMaterial({ color:0x7d858d, roughness:.45, metalness:.25 });
+  var darkSteel=new THREE.MeshStandardMaterial({ color:0x3c434a, roughness:.55, metalness:.25 });
   /* --- bus stops with shelter, bench and route flag --- */
   function busStop(x,z,rotY,routes){
     var g=new THREE.Group();
@@ -2344,7 +2317,7 @@ function addTraffic(mesh, routeName, speed, startIdx, startT, y){
     deck.position.set(0,5.6,0); deck.castShadow=true; g.add(deck);
     [-1.55,1.55].forEach(function(off){
       var rail=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.72,52),
-        new THREE.MeshStandardMaterial({ color:0x5f7a6a, roughness:.6, metalness:.4 }));
+        new THREE.MeshStandardMaterial({ color:0x5f7a6a, roughness:.6, metalness:.25 }));
       rail.position.set(off,6.12,0); g.add(rail);
       var hand=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,52), steel);
       hand.position.set(off,6.52,0); g.add(hand);
@@ -2627,13 +2600,13 @@ function chime(){
 
 /* ================= day / dusk / night ================= */
 var TIMES=[
-  { name:'日頭', sky:0x9fc7e8, fog:[300,1250], hemi:0.85, sun:2.55, sunColor:0xfff2dd,
+  { name:'日頭', sky:0x9fc7e8, fog:[380,1400], hemi:1.1, sun:2.55, sunColor:0xfff2dd,
     sunPos:[120,180,60], lamp:0, sign:0.28, facade:0, head:0, exposure:1.0,
-    skyTop:0x3570b8, skyMid:0x8fc0e8, skyBot:0xe6f0f0, cloud:0xffffff, cloudOp:.5, stars:0 },
-  { name:'黃昏', sky:0xe8956a, fog:[240,1050], hemi:0.5, sun:1.7, sunColor:0xff9a4d,
+    skyTop:0x3570b8, skyMid:0x8fc0e8, skyBot:0xdcebf2, cloud:0xffffff, cloudOp:.5, stars:0 },
+  { name:'黃昏', sky:0xe8956a, fog:[300,1150], hemi:0.72, sun:1.8, sunColor:0xff9a4d,
     sunPos:[-280,52,90], lamp:1.7, sign:0.8, facade:0.22, head:280, exposure:1.02,
     skyTop:0x3a4a7a, skyMid:0xd97a52, skyBot:0xffc98a, cloud:0xffd9b8, cloudOp:.42, stars:.15 },
-  { name:'夜晚', sky:0x0d1830, fog:[200,900], hemi:0.32, sun:0.4, sunColor:0xaac4e8,
+  { name:'夜晚', sky:0x0d1830, fog:[240,1000], hemi:0.48, sun:0.5, sunColor:0xaac4e8,
     sunPos:[-90,190,-70], lamp:2.5, sign:1.2, facade:0.5, head:460, exposure:1.14,
     skyTop:0x050b1c, skyMid:0x10203e, skyBot:0x27354e, cloud:0x2a3648, cloudOp:.3, stars:.9 }
 ];
@@ -2652,8 +2625,6 @@ function applyTime(){
   headlightSpot.intensity=t.head;
   if(carGroup.userData.tailGlowMat)
     carGroup.userData.tailGlowMat.opacity=timeIdx===0?0.16:(timeIdx===1?0.5:0.75);
-  if('environmentIntensity' in scene)
-    scene.environmentIntensity=timeIdx===0?0.45:(timeIdx===1?0.32:0.18);
   renderer.toneMappingExposure=t.exposure;
   skyUniforms.topColor.value.setHex(t.skyTop);
   skyUniforms.midColor.value.setHex(t.skyMid);
