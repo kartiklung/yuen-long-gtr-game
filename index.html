@@ -35,7 +35,14 @@
     backdrop-filter:blur(6px); font-family:inherit; }
   .iconBtn:active { background:rgba(228,0,43,.75); }
   #minimapWrap { position:absolute; right:12px; top:calc(86px + env(safe-area-inset-top,0px));
-    padding:5px; border-radius:50%; }
+    padding:5px; border-radius:50%; pointer-events:auto; cursor:pointer; }
+  #mapHint { position:absolute; right:12px; top:calc(252px + env(safe-area-inset-top,0px));
+    width:164px; text-align:center; font-size:11px; color:#c3d2e2; padding:3px 6px; }
+  #wrongWay { position:absolute; left:50%; top:calc(96px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%); padding:9px 20px; border-radius:12px; z-index:7;
+    background:rgba(160,10,25,.92); border:2px solid #fff; color:#fff;
+    font-size:19px; font-weight:900; letter-spacing:.05em; white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.5); }
   #minimap { display:block; width:154px; height:154px; border-radius:50%; }
   #popup { position:absolute; left:50%; top:24%; transform:translate(-50%,-50%);
     font-size:26px; font-weight:800; color:#ffd21f; text-shadow:0 2px 14px rgba(0,0,0,.65);
@@ -64,6 +71,10 @@
     transition:transform .07s linear; }
   #targetName { font-size:19px; font-weight:900; letter-spacing:.03em; white-space:nowrap; }
   #targetSub { font-size:13px; color:#a7f3d0; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #destClear { pointer-events:auto; flex:none; border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.14); color:#fff; border-radius:9px; padding:7px 10px;
+    font-weight:800; font-family:inherit; font-size:13px; cursor:pointer; }
+  #destClear:active { background:rgba(228,0,43,.8); }
   /* ---------- ride-hailing driver UI ---------- */
   #earnBox { position:absolute; left:12px; bottom:calc(168px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     padding:8px 14px; }
@@ -241,7 +252,9 @@
     #touchRight .gasBtn { height:142px; }
     .brakeBtn,.reverseBtn { width:56px; height:68px; font-size:15px; }
     .nosBtn { height:56px; font-size:13px; }
-    #topBtns { top:calc(212px + env(safe-area-inset-top,0px)); }
+    #topBtns { top:calc(238px + env(safe-area-inset-top,0px)); }
+    #mapHint { top:calc(212px + env(safe-area-inset-top,0px)); width:122px; font-size:10px; }
+    #wrongWay { font-size:16px; top:calc(150px + env(safe-area-inset-top,0px)); }
     #startMap { height:190px; }
   }
 </style>
@@ -260,7 +273,9 @@
       <div id="scoreSub"><span id="comboVal"></span> 最高 <span id="bestVal">0</span></div>
     </div>
   </div>
-  <div id="minimapWrap" class="plate"><canvas id="minimap" width="308" height="308"></canvas></div>
+  <div id="minimapWrap" class="plate" title="撳地圖設定目的地"><canvas id="minimap" width="308" height="308"></canvas></div>
+  <div id="mapHint" class="plate">撳小地圖設目的地</div>
+  <div id="wrongWay" class="hidden">⚠ 逆線行駛！</div>
   <div id="topBtns">
     <button class="iconBtn" id="camBtn" aria-label="切換視角">追車</button>
     <button class="iconBtn" id="timeBtn" aria-label="切換日夜">黃昏</button>
@@ -274,10 +289,11 @@
       <div id="targetName"><span id="targetText">直去</span></div>
       <div id="targetSub">— m</div>
     </div>
+    <button id="destClear" class="hidden">清除目的地</button>
   </div>
   <div id="earnBox" class="plate">
     <div id="earnVal">$0</div>
-    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單 · v10</div>
+    <div id="earnSub"><span class="stars">★★★★★</span> <span id="ratingVal">5.00</span> · 完成 <span id="tripCount">0</span> 單 · v11</div>
   </div>
   <div id="orderCard" class="hidden">
     <div class="ocTop"><span id="ocTitle">● 新訂單 · 元朗</span><span id="ocTimer">15 秒</span></div>
@@ -305,7 +321,7 @@
     <button id="settleBtn">繼續接單</button>
   </div>
   <div id="popup"></div>
-  <div id="hint" class="plate">WASD／方向鍵駕駛 · 空格強力煞車 · Shift NOS · C 視角 · T 日夜 · R 重置 · Esc 選單</div>
+  <div id="hint" class="plate">WASD／方向鍵駕駛 · 撳小地圖設目的地，箭嘴全程指住終點 · 唔好隨便 U-turn，跟箭嘴去路口合法掉頭 · C 視角 · Esc 選單</div>
   <div id="dash" class="plate">
     <canvas id="gauge" width="336" height="336"></canvas>
     <div id="nosBarWrap"><div id="nosBar"></div></div>
@@ -362,7 +378,9 @@
     <p id="sub">揸住 GT-R 喺新界西部自由行：元朗大馬路跟住輕鐵軌，轉入大棠路、鳳翔路、朗業街，
       上元朗公路、屯門公路去天水圍、屯門、錦田、八鄉。路口有紅綠燈，啲車會停燈排隊；
       黃昏開車，成條大馬路金黃色，招牌霓虹燈着晒。開車後會有叫車訂單彈出：
-      接客人、跟導航送到目的地賺車費攞五星；唔接單就自由駕駛，擦身而過都有分加！</p>
+      接客人、跟導航送到目的地賺車費攞五星；唔接單就自由駕駛，擦身而過都有分加！
+      條路跟足現實：輕鐵軌同中央分隔帶唔過得、舊城小街單行、唔可以隨便 U-turn，
+      導航箭嘴廿四小時長駐，長期指住終點，帶你去前面路口合法掉頭。撳小地圖任何位置就可以設目的地。</p>
     <div id="menuRow">
       <button class="menuBtn" id="pickStartBtn">揀起點</button>
       <button class="menuBtn" id="helpBtn">操作說明</button>
@@ -381,6 +399,7 @@
       <b>T / R / Esc</b><span>日頭黃昏夜晚 · 重置 · 選單</span>
       <b>手機</b><span>左邊 ◀ ▶ 轉軚，右邊油門、煞車、倒車、NOS；雙指捏合調鏡頭距離</span>
       <b>暫停選單</b><span>視覺調校：鏡頭距離、高度、視野闊度 FOV 慢慢較</span>
+      <b>目的地箭嘴</b><span>撳小地圖設目的地；路面箭嘴同左上角箭嘴全程指住終點，唔會消失。唔可以隨便 U-turn／逆線／衝輕鐵軌，跟箭嘴去前面路口合法掉頭</span>
     </div>
     <div>
       <div class="sectionLabel" style="margin-bottom:8px">車房 · 揀車身顏色</div>
@@ -1832,10 +1851,95 @@ function stepTrain(dt){
       kerb.position.set((seg[0]+seg[1])/2,0.085,z); scene.add(kerb);
     });
   });
+  /* hatched ghost islands on the double white lines approaching the
+     main junctions: no crossing, no U-turn */
+  var hatchTex=canvasTex(128,128,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.strokeStyle='rgba(245,245,240,.95)'; g.lineWidth=6;
+    g.strokeRect(4,4,w-8,h-8);
+    g.lineWidth=5; g.beginPath();
+    for(var i=-h;i<w;i+=26){ g.moveTo(i,4); g.lineTo(i+h-8,h-4); }
+    g.stroke();
+  },true);
+  hatchTex.repeat.set(6,1);
+  var hatchMat=new THREE.MeshBasicMaterial({ map:hatchTex, transparent:true,
+    depthWrite:false, opacity:.9 });
+  [-200,30,240].forEach(function(jx){
+    [-27,27].forEach(function(off){
+      var hm=new THREE.Mesh(new THREE.PlaneGeometry(20,3.4),hatchMat);
+      hm.rotation.x=-Math.PI/2; hm.position.set(jx+off,0.125,0);
+      hm.renderOrder=2; scene.add(hm);
+    });
+  });
+  /* painted direction arrows on the one-way old-town streets */
+  function oneWayArrows(x1,z1,x2,z2){
+    var len=Math.hypot(x2-x1,z2-z1), n=Math.floor(len/24);
+    for(var i=1;i<=n;i++){
+      var t=i/(n+1), ar=new THREE.Mesh(arrowGeo,arrowMat);
+      ar.rotation.x=-Math.PI/2;
+      ar.rotation.z=Math.atan2(x2-x1,z2-z1)-Math.PI/2;
+      ar.position.set(lerp(x1,x2,t),0.14,lerp(z1,z2,t));
+      ar.renderOrder=2; scene.add(ar);
+    }
+  }
+  oneWayArrows(-120,24,-120,92);   // 壽富街 southbound
+  oneWayArrows(120,92,120,24);     // 合益路 northbound
+  oneWayArrows(178,24,178,92);     // 谷亭街 southbound
+  oneWayArrows(-196,58,236,58);    // 擊壤路 eastbound
   streetSign(-108,14,0,'壽富街','SAU FU ST');
   streetSign(132,14,0,'合益路','HOP YICK RD');
   streetSign(-188,66,0,'擊壤路','KIK YEUNG RD');
   streetSign(-138,-20,Math.PI/2,'水車館街','SHUI CHE KWUN ST');
+})();
+
+/* ================= regulatory signs: no U-turn, no entry, one-way ====
+   Hong Kong style: prohibitory roundel with red ring and slash. */
+(function regulatorySigns(){
+  function signCanvas(draw){
+    return canvasTex(160,160,function(g,w,h){
+      g.clearRect(0,0,w,h); draw(g,w,h);
+    });
+  }
+  function roundel(g){
+    g.fillStyle='#ffffff'; g.beginPath(); g.arc(80,80,74,0,Math.PI*2); g.fill();
+    g.strokeStyle='#d40000'; g.lineWidth=17;
+    g.beginPath(); g.arc(80,80,65,0,Math.PI*2); g.stroke();
+  }
+  var noUTurnTex=signCanvas(function(g){
+    roundel(g);
+    g.strokeStyle='#111111'; g.lineWidth=15; g.lineCap='round';
+    g.beginPath(); g.moveTo(102,124); g.lineTo(102,72);
+    g.arc(80,72,22,0,Math.PI,true); g.lineTo(58,96); g.stroke();
+    g.fillStyle='#111111'; g.beginPath();
+    g.moveTo(58,124); g.lineTo(40,94); g.lineTo(76,94); g.closePath(); g.fill();
+    g.strokeStyle='#d40000'; g.lineWidth=14;
+    g.beginPath(); g.moveTo(34,126); g.lineTo(126,34); g.stroke();
+  });
+  var noEntryTex=signCanvas(function(g){
+    g.fillStyle='#d40000'; g.beginPath(); g.arc(80,80,74,0,Math.PI*2); g.fill();
+    g.fillStyle='#ffffff'; g.fillRect(26,66,108,28);
+  });
+  var poleMat2=new THREE.MeshLambertMaterial({ color:0x555c61 });
+  function postSign(tex,x,z,rotY,w,h){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,3.0,8),poleMat2);
+    pole.position.set(x,1.5,z); scene.add(pole);
+    var mat=new THREE.MeshLambertMaterial({ map:tex, transparent:true,
+      emissive:0xffffff, emissiveMap:tex, emissiveIntensity:.32,
+      side:THREE.DoubleSide });
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(w||1.5,h||1.5),mat);
+    m.position.set(x,3.15,z); m.rotation.y=rotY; scene.add(m);
+  }
+  /* no U-turn at the signalised junctions, facing each EW approach */
+  [[-200,0],[30,0],[240,0],[-680,-540],[-1010,470],[730,470]].forEach(function(j){
+    postSign(noUTurnTex,j[0]-17.5,j[1]-14.2,-Math.PI/2); // eastbound approach
+    postSign(noUTurnTex,j[0]+17.5,j[1]-14.2, Math.PI/2); // westbound approach
+  });
+  /* no entry at the wrong end of the one-way old-town streets */
+  postSign(noEntryTex,-124.6,90,0);          // 壽富街 (southbound only)
+  postSign(noEntryTex, 124.6,62,Math.PI);    // 合益路 (northbound only)
+  postSign(noEntryTex, 173.4,90,0);          // 谷亭街 (southbound only)
+  postSign(noEntryTex, 236,62.6,Math.PI/2);  // 擊壤路 (eastbound only)
+  /* one-way direction is painted on the road surface (see roadMarkings) */
 })();
 
 /* ================= GT-R player car ================= */
@@ -2609,8 +2713,8 @@ function buildMinibus(){
 }
 var traffic=[];
 var ROUTES={
-  main:[[-405,-5.5],[405,-5.5],[405,5.5],[-405,5.5]],
-  main2:[[-405,-8.5],[405,-8.5],[405,8.5],[-405,8.5]],
+  main:[[-432,-5.5],[432,-5.5],[432,5.5],[-432,5.5]],
+  main2:[[-432,-8.5],[432,-8.5],[432,8.5],[-432,8.5]],
   loop:[[24,99],[24,-104],[244,-104],[244,99]],
   loop2:[[-196,99],[26,99],[26,5.5],[-196,5.5]],
   highway:[[-1420,-192],[1420,-192],[1420,-178],[-1420,-178]],
@@ -2791,6 +2895,18 @@ function addTraffic(mesh, routeName, speed, startIdx, startT, y){
   var pm=new THREE.Matrix4();
   postPts.forEach(function(pt,i){ pm.makeTranslation(pt[0],0.55,pt[1]); posts.setMatrixAt(i,pm); });
   scene.add(posts);
+  /* the LRT reservation is solid: kerb + railings both sides, openings
+     only at the proper junctions (鳳翔路/大棠路/朗日路/朗業街). You cannot
+     cut across the tracks mid-block like the real 元朗大馬路. */
+  railSegs.forEach(function(seg){
+    [12.6,20.8].forEach(function(z){
+      for(var bx=seg[0];bx<seg[1];bx+=14){
+        var ex=Math.min(bx+14,seg[1]);
+        colliders.push({minX:bx,maxX:ex,minZ:z-0.35,maxZ:z+0.35,
+                        maxY:1.25,median:true});
+      }
+    });
+  });
   /* --- central median barrier: 元朗公路 as a proper dual carriageway --- */
   var medX=[];
   for(var mx=-660;mx<=660;mx+=20){
@@ -2805,9 +2921,34 @@ function addTraffic(mesh, routeName, speed, startIdx, startT, y){
   medX.forEach(function(x,i){
     pm.makeTranslation(x,12.48,-185); median.setMatrixAt(i,pm);
     pm.makeTranslation(x,12.88,-185); medStripe.setMatrixAt(i,pm);
-    colliders.push({minX:x-9.8,maxX:x+9.8,minZ:-185.45,maxZ:-184.55,minY:11.6,maxY:13.1});
+    colliders.push({minX:x-9.8,maxX:x+9.8,minZ:-185.45,maxZ:-184.55,minY:11.6,maxY:13.1,median:true});
   });
   scene.add(median); scene.add(medStripe);
+  /* --- 屯門公路 central barrier too: no crossing to the other
+         carriageway, no U-turn on the highway --- */
+  var tmSegs=[[[-440,-185],[-820,60],38,0],[[-820,60],[-1010,300],0,34]];
+  var tmPts=[];
+  tmSegs.forEach(function(sg){
+    var ax=sg[0][0],az=sg[0][1],bx=sg[1][0],bz=sg[1][1];
+    var len=Math.hypot(bx-ax,bz-az), dx=(bx-ax)/len, dz=(bz-az)/len;
+    for(var d=sg[2]+4.5;d<len-sg[3];d+=9)
+      tmPts.push([ax+dx*d,az+dz*d,Math.atan2(-dz,dx)]);
+  });
+  var tmMed=new THREE.InstancedMesh(new THREE.BoxGeometry(8.8,0.95,0.5),
+    new THREE.MeshLambertMaterial({ color:0xb9bec2 }), tmPts.length);
+  var tmStripe=new THREE.InstancedMesh(new THREE.BoxGeometry(8.8,0.2,0.56),
+    new THREE.MeshLambertMaterial({ color:0xd8b62a }), tmPts.length);
+  var tmQ=new THREE.Quaternion(), tmE=new THREE.Euler(), tmOne=new THREE.Vector3(1,1,1);
+  tmPts.forEach(function(pt,i){
+    tmE.set(0,pt[2],0); tmQ.setFromEuler(tmE);
+    pm.compose(new THREE.Vector3(pt[0],12.48,pt[1]),tmQ,tmOne);
+    tmMed.setMatrixAt(i,pm);
+    pm.compose(new THREE.Vector3(pt[0],12.88,pt[1]),tmQ,tmOne);
+    tmStripe.setMatrixAt(i,pm);
+    colliders.push({minX:pt[0]-2.2,maxX:pt[0]+2.2,minZ:pt[1]-2.2,maxZ:pt[1]+2.2,
+                    minY:11.6,maxY:13.1,median:true});
+  });
+  scene.add(tmMed); scene.add(tmStripe);
 })();
 
 /* --- pedestrians on the pavements (instanced, swinging arms/legs) --- */
@@ -3530,6 +3671,23 @@ function stepPlayer(dt){
         var d=Math.sqrt(d2)||0.001;
         if(d<0.01){ dx=0; dz=1; d=1; }
         player.pos.x=cx+dx/d*R; player.pos.z=cz+dz/d*R;
+        if(c.median){
+          /* kerb / railing / central barrier: a gentle scrape that
+             stops you crossing, not a bounce. Only a head-on hit at
+             speed counts as a crash. */
+          var approach=clamp(-(fx*(dx/d)+fz*(dz/d)),0,1);
+          if(speedAbs>8&&approach>0.55){
+            shake=Math.max(shake,0.6); thud(); combo=0;
+            player.tractionLoss=Math.max(player.tractionLoss,0.45);
+            if(typeof uber!=='undefined'&&(uber.state==='toPickup'||uber.state==='toDrop')){ uber.collisions++; uber.comfort-=12; }
+            showPopup('撞到分隔帶啦，唔過得㗎');
+          } else if(speedAbs>3&&approach>0.3){
+            showPopup('輕鐵軌／分隔帶唔過得，去前面路口啦');
+          }
+          player.speed*=(1-0.62*approach);
+          player.latVel*=0.7;
+          continue;
+        }
         if(speedAbs>7){
           shake=Math.max(shake,0.65); thud(); combo=0;
           player.tractionLoss=Math.max(player.tractionLoss,0.5);
@@ -3777,6 +3935,72 @@ uberMarker.add(pinPickup); uberMarker.add(pinDrop);
 uberMarker.visible=false;
 scene.add(uberMarker);
 
+/* free-drive destination: tap the mini-map any time, the arrow chain
+   and HUD compass guide you there until you explicitly clear it */
+var freeDest=null;
+var destMarker=new THREE.Group();
+var destRing=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.22,10,44),
+  new THREE.MeshBasicMaterial({ color:0xf59e0b, transparent:true, opacity:.95 }));
+destRing.rotation.x=Math.PI/2; destRing.position.y=0.25;
+destMarker.add(destRing);
+var destBeacon=new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.6,42,20,1,true),
+  new THREE.MeshBasicMaterial({ color:0xf59e0b, transparent:true, opacity:.16,
+    blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+destBeacon.position.y=21;
+destMarker.add(destBeacon);
+var pinDest=pinSprite('目','#b45309'); pinDest.position.y=8.6;
+destMarker.add(pinDest);
+destMarker.visible=false;
+scene.add(destMarker);
+function snapToGroundRoad(x,z){
+  var best=null;
+  roads.forEach(function(r){
+    if(r.h1!==0||r.h2!==0) return;
+    var l=roadLocal(r,x,z), u=clamp(l.u,0,r.len);
+    var px=r.x1+r.dx*u, pz=r.z1+r.dz*u;
+    var d=Math.hypot(x-px,z-pz);
+    if(!best||d<best.d) best={ d:d, x:px, z:pz, road:r };
+  });
+  return best;
+}
+function setFreeDest(x,z){
+  var snap=snapToGroundRoad(x,z);
+  if(!snap) return;
+  freeDest={ x:snap.x, z:snap.z, name:snap.road.name };
+  destMarker.position.set(snap.x,0,snap.z);
+  destMarker.visible=true;
+  uberRoute=null; navTimer=0;
+  showPopup('目的地：'+snap.road.name+'，跟住黃色箭嘴行');
+  if(typeof stepNavigation==='function'&&started) stepNavigation(0);
+}
+function clearFreeDest(){
+  freeDest=null;
+  destMarker.visible=false;
+  uberRoute=null; navTimer=0;
+  showPopup('已清除目的地，自由駕駛');
+  if(typeof stepNavigation==='function'&&started) stepNavigation(0);
+}
+document.getElementById('destClear').addEventListener('click', function(e){
+  e.stopPropagation(); clearFreeDest();
+});
+/* tap the heading-up mini-map to drop a destination pin there */
+document.getElementById('minimapWrap').addEventListener('click', function(e){
+  if(!started||paused) return;
+  if(uber.state==='toPickup'||uber.state==='toDrop'){
+    showPopup('送客中，目的地跟住訂單行'); return;
+  }
+  var mmEl=document.getElementById('minimap');
+  var rect=mmEl.getBoundingClientRect();
+  var dxPx=(e.clientX-rect.left)/rect.width*mmEl.width-mmEl.width/2;
+  var dyPx=(e.clientY-rect.top)/rect.height*mmEl.height-mmEl.height/2;
+  var scale=0.54; // must match drawMinimap
+  var rightComp=dxPx/scale, fwdComp=-dyPx/scale;
+  var fx=Math.sin(player.heading), fz=Math.cos(player.heading);
+  var rx=-Math.cos(player.heading), rz=Math.sin(player.heading);
+  setFreeDest(player.pos.x+rx*rightComp+fx*fwdComp,
+              player.pos.z+rz*rightComp+fz*fwdComp);
+});
+
 /* waiting passenger figure */
 var passenger=new THREE.Group();
 var passengerArm=null;
@@ -3894,7 +4118,7 @@ function acceptOrder(){
   uber.parTime=uber.order.tripDist/10.5+30;
   setMarker(uber.order.pickup,'pickup');
   document.getElementById('tripCard').classList.remove('hidden');
-  document.getElementById('targetBox').classList.remove('hidden');
+  stepNavigation(0); // arrows on from the first frame of the order
   showPopup('已接單，去接客人啦');
   pingSound([784,1046]);
 }
@@ -3907,9 +4131,10 @@ function declineOrder(expired){
 function cancelTrip(){
   if(uber.state!=='toPickup'&&uber.state!=='toDrop') return;
   uber.state='idle'; uber.order=null; uber.nextOfferIn=rand(8,14);
-  uberMarker.visible=false; passenger.visible=false; riderInCar.visible=false; hideChevrons(); uberRoute=null; navPoints=null; navOrigin=null;
+  uberMarker.visible=false; passenger.visible=false; riderInCar.visible=false;
+  uberRoute=null; navOrigin=null;
   document.getElementById('tripCard').classList.add('hidden');
-  document.getElementById('targetBox').classList.add('hidden');
+  stepNavigation(0); // back to the free-drive pin if one is set
   showPopup('已取消行程');
 }
 function settleTrip(){
@@ -3924,9 +4149,10 @@ function settleTrip(){
   uber.earnings+=total; uber.trips++;
   uber.ratingSum+=stars;
   uber.state='settling'; uber.order=null; uber.nextOfferIn=rand(5,9);
-  uberMarker.visible=false; riderInCar.visible=false; hideChevrons(); uberRoute=null; navPoints=null; navOrigin=null;
+  uberMarker.visible=false; riderInCar.visible=false;
+  uberRoute=null; navOrigin=null;
   document.getElementById('tripCard').classList.add('hidden');
-  document.getElementById('targetBox').classList.add('hidden');
+  stepNavigation(0); // free-drive arrow resumes if a pin is set
   document.getElementById('settleStars').textContent=
     '★★★★★'.slice(0,stars)+'☆☆☆☆☆'.slice(0,5-stars);
   document.getElementById('settleFare').textContent='$'+total;
@@ -3958,16 +4184,40 @@ document.getElementById('settleBtn').addEventListener('click', function(){
 window.addEventListener('keydown', function(e){
   if(e.code==='Enter'&&uber.state==='offered') acceptOrder();
 });
-/* ---- road-network navigation: Dijkstra over the ground roads ---- */
+/* ---- road-network navigation: legal routes only ----
+   Directed Dijkstra over the ground roads, state = (node, came-from):
+   - the route starts by driving FORWARD from the car's heading; a
+     destination behind you is reached by going ahead to the next
+     junction and looping round the block, never by a U-turn;
+   - reversing back along the road you just came from, or turning
+     >150 degrees at a junction, is prohibited (dead ends excepted);
+   - one-way old-town streets are directed edges;
+   - the LRT reservation (z=16.5) can only be crossed at the proper
+     junctions, matching the physical railings. */
+var ONE_WAY={ '壽富街':[0,1], '合益路':[0,-1], '谷亭街':[0,1], '擊壤路':[1,0] };
 var navGraph=(function(){
   var ground=roads.filter(function(r){ return r.h1===0&&r.h2===0; });
   function key(x,z){ return Math.round(x*2)/2+','+Math.round(z*2)/2; }
   var nodes={};   // key -> {x,z}
-  var adj={};     // key -> [{to,w}]
+  var adj={};     // key -> [{to,w}] directed
   function nodeAt(x,z){
     var k=key(x,z);
     if(!nodes[k]){ nodes[k]={x:x,z:z}; adj[k]=[]; }
     return k;
+  }
+  function crossesLRT(ax,az,bx,bz){
+    var Z=16.5;
+    if((az-Z)*(bz-Z)>=0) return false;
+    var t=(Z-az)/(bz-az), x=ax+(bx-ax)*t;
+    if(x<-445||x>445) return false;
+    var gaps=[-200,30,240,262];
+    for(var i=0;i<gaps.length;i++) if(Math.abs(x-gaps[i])<15) return false;
+    return true;
+  }
+  function oneWayPlus(r){ /* true/false if one-way, null if two-way */
+    var dir=ONE_WAY[r.name];
+    if(!dir) return null;
+    return (r.dx*dir[0]+r.dz*dir[1])>0;
   }
   function segIntersect(a,b){
     var d=(b.z2-b.z1)*(a.x2-a.x1)-(b.x2-b.x1)*(a.z2-a.z1);
@@ -3993,71 +4243,248 @@ var navGraph=(function(){
       }
     });
     roadNodes.push({ road:r, pts:dedup });
+    var ow=oneWayPlus(r);
     for(var i=0;i<dedup.length-1;i++){
       var a=dedup[i], b=dedup[i+1], w=Math.abs(b.u-a.u);
-      adj[a.key].push({to:b.key,w:w});
-      adj[b.key].push({to:a.key,w:w});
+      if(crossesLRT(a.x,a.z,b.x,b.z)) continue; // tracks: junctions only
+      if(ow!==false) adj[a.key].push({to:b.key,w:w});
+      if(ow!==true)  adj[b.key].push({to:a.key,w:w});
     }
   });
-  function project(x,z){
+  /* prune tiny stub ends (street mouths cut off by the LRT, 2m
+     overshoots past the main road): they are not cul-de-sacs you may
+     legally U-turn in, and the planner must not cheat through them */
+  for(var pruneRound=0;pruneRound<6;pruneRound++){
+    var nbrs={};
+    Object.keys(adj).forEach(function(k){
+      adj[k].forEach(function(e){
+        (nbrs[k]=nbrs[k]||{})[e.to]=1;
+        (nbrs[e.to]=nbrs[e.to]||{})[k]=1;
+      });
+    });
+    var degAll={};
+    Object.keys(nbrs).forEach(function(k){
+      degAll[k]=Object.keys(nbrs[k]).length;
+    });
+    var pruned=false;
+    Object.keys(adj).forEach(function(k){
+      adj[k]=adj[k].filter(function(e){
+        var stub=(degAll[k]<=1||degAll[e.to]<=1)&&e.w<30;
+        if(stub) pruned=true;
+        return !stub;
+      });
+    });
+    if(!pruned) break;
+  }
+  /* junction points (for wrong-way exemption zones) */
+  var degree={};
+  Object.keys(adj).forEach(function(k){
+    degree[k]=degree[k]||0;
+    adj[k].forEach(function(e){ degree[k]++; degree[e.to]=(degree[e.to]||0)+1; });
+  });
+  var junctions=Object.keys(nodes)
+    .filter(function(k){ return degree[k]>=5; })
+    .map(function(k){ return nodes[k]; });
+  function project(x,z,heading){
     var best=null;
     roadNodes.forEach(function(rn){
       var r=rn.road, l=roadLocal(r,x,z);
       var u=clamp(l.u,0,r.len);
       var px=r.x1+r.dx*u, pz=r.z1+r.dz*u;
       var d=dist2D(x,z,px,pz);
-      if(!best||d<best.d){
+      var score=d;
+      if(heading!==undefined&&heading!==null&&d<r.width/2+5&&
+         l.u>=-2&&l.u<=r.len+2&&Math.abs(l.v)<=r.width/2+2){
+        /* prefer the road the car is actually travelling along */
+        var align=Math.abs(Math.sin(heading)*r.dx+Math.cos(heading)*r.dz);
+        score=d-7*align;
+      }
+      if(!best||score<best.score){
         var lo=rn.pts[0], hi=rn.pts[rn.pts.length-1];
         for(var i=0;i<rn.pts.length-1;i++){
           if(u>=rn.pts[i].u&&u<=rn.pts[i+1].u){ lo=rn.pts[i]; hi=rn.pts[i+1]; break; }
         }
-        best={ d:d, x:px, z:pz, u:u, road:r, lo:lo, hi:hi };
+        best={ d:d, score:score, x:px, z:pz, u:u, road:r, lo:lo, hi:hi };
       }
     });
     return best;
   }
-  function route(sx,sz,tx,tz){
-    var ps=project(sx,sz), pt=project(tx,tz);
-    var dist={}, prev={}, visited={};
-    var START='__start', GOAL='__goal';
-    function neighbours(k){
-      if(k===START) return [
-        {to:ps.lo.key,w:Math.abs(ps.u-ps.lo.u)},
-        {to:ps.hi.key,w:Math.abs(ps.hi.u-ps.u)},
-        {to:GOAL,w:(ps.road===pt.road)?Math.abs(pt.u-ps.u):1e9}];
-      if(k===GOAL) return [];
-      var list=adj[k].slice();
-      if(k===pt.lo.key) list.push({to:GOAL,w:Math.abs(pt.u-pt.lo.u)});
-      if(k===pt.hi.key) list.push({to:GOAL,w:Math.abs(pt.hi.u-pt.u)});
-      return list;
+  function route(sx,sz,tx,tz,heading,isRetry){
+    var ps=project(sx,sz,heading), pt=project(tx,tz,null);
+    var owS=oneWayPlus(ps.road), owT=oneWayPlus(pt.road);
+    /* --- legal first move: forward from the car's heading --- */
+    var along=(heading===undefined||heading===null)?0:
+      Math.sin(heading)*ps.road.dx+Math.cos(heading)*ps.road.dz;
+    var startOpts=[];
+    function addStart(node,plus){
+      if(owS!==null&&owS!==plus) return;
+      if(crossesLRT(sx,sz,node.x,node.z)) return;
+      if(crossesLRT(ps.x,ps.z,node.x,node.z)) return;
+      startOpts.push({key:node.key,w:Math.abs(node.u-ps.u)});
     }
-    dist[START]=0;
-    while(true){
-      var cur=null, bestD=1e18;
-      for(var k in dist){ if(!visited[k]&&dist[k]<bestD){ bestD=dist[k]; cur=k; } }
-      if(cur===null||cur===GOAL) break;
-      visited[cur]=true;
-      neighbours(cur).forEach(function(e){
-        var nd=bestD+e.w;
-        if(dist[e.to]===undefined||nd<dist[e.to]){ dist[e.to]=nd; prev[e.to]=cur; }
-      });
+    if(along>0.35) addStart(ps.hi,true);
+    else if(along<-0.35) addStart(ps.lo,false);
+    else { addStart(ps.hi,true); addStart(ps.lo,false); }
+    if(!startOpts.length){
+      /* trapped in an illegal stub (wrong way up a one-way, or facing
+         the tracks): escape forward if possible, else back out */
+      var fwd=along>=0?ps.hi:ps.lo, back=along>=0?ps.lo:ps.hi;
+      var pickNode=crossesLRT(ps.x,ps.z,fwd.x,fwd.z)?back:fwd;
+      startOpts.push({key:pickNode.key,w:Math.abs(pickNode.u-ps.u)});
     }
-    var keys=[], k2=GOAL;
-    while(k2&&k2!==START){ keys.unshift(k2); k2=prev[k2]; }
+    /* --- legal final approach --- */
+    var goalOpts={}; // nodeKey -> w
+    function addGoal(node,plus){
+      if(owT!==null&&owT!==plus) return;
+      if(crossesLRT(node.x,node.z,tx,tz)) return;
+      if(crossesLRT(node.x,node.z,pt.x,pt.z)) return;
+      goalOpts[node.key]=Math.abs(pt.u-node.u);
+    }
+    addGoal(pt.lo,true); addGoal(pt.hi,false);
+    if(!Object.keys(goalOpts).length){
+      /* destination on a stub/one-way mouth: approach from whichever
+         side does not cross the LRT reservation */
+      if(!crossesLRT(pt.lo.x,pt.lo.z,tx,tz))
+        goalOpts[pt.lo.key]=Math.abs(pt.u-pt.lo.u);
+      if(!crossesLRT(pt.hi.x,pt.hi.z,tx,tz))
+        goalOpts[pt.hi.key]=Math.abs(pt.hi.u-pt.u);
+    }
+    if(!Object.keys(goalOpts).length){
+      goalOpts[pt.lo.key]=Math.abs(pt.u-pt.lo.u);
+      goalOpts[pt.hi.key]=Math.abs(pt.hi.u-pt.u);
+    }
+    /* direct run along the same road, only if it is ahead of us */
+    var direct=null;
+    if(ps.road===pt.road){
+      var du=pt.u-ps.u;
+      var dirOk=Math.abs(along)<=0.35||(du>=0)===(along>0);
+      var owOk=owS===null||(du>=0)===owS;
+      if(dirOk&&owOk&&!crossesLRT(ps.x,ps.z,pt.x,pt.z))
+        direct=Math.abs(du);
+    }
+    /* --- Dijkstra over (node, came-from) states --- */
+    var dist={}, prevState={}, stateNode={};
+    var heap=[]; // [cost, stateKey]
+    function push(c,k){
+      heap.push([c,k]);
+      var i=heap.length-1;
+      while(i>0){ var par=(i-1)>>1;
+        if(heap[par][0]<=heap[i][0]) break;
+        var tmp=heap[par]; heap[par]=heap[i]; heap[i]=tmp; i=par; }
+    }
+    function pop(){
+      var top=heap[0], last=heap.pop();
+      if(heap.length){
+        heap[0]=last;
+        var i=0;
+        while(true){
+          var l=i*2+1, r=l+1, m=i;
+          if(l<heap.length&&heap[l][0]<heap[m][0]) m=l;
+          if(r<heap.length&&heap[r][0]<heap[m][0]) m=r;
+          if(m===i) break;
+          var tmp=heap[m]; heap[m]=heap[i]; heap[i]=tmp; i=m;
+        }
+      }
+      return top;
+    }
+    startOpts.forEach(function(o){
+      var sk=o.key+'|__start';
+      if(dist[sk]===undefined||o.w<dist[sk]){
+        dist[sk]=o.w; stateNode[sk]=o.key; prevState[sk]=null; push(o.w,sk);
+      }
+    });
+    /* direction of travel into the first node: along the road from
+       the car's projection if that leg is real, else the heading */
+    function startFromPt(nodePt){
+      if(Math.hypot(nodePt.x-ps.x,nodePt.z-ps.z)>8) return ps;
+      if(heading===undefined||heading===null) return {x:sx,z:sz};
+      return {x:nodePt.x-Math.sin(heading)*12,
+              z:nodePt.z-Math.cos(heading)*12};
+    }
+    var bestGoal=direct, bestState=null;
+    while(heap.length){
+      var cur=pop(), cd=cur[0], sk=cur[1];
+      if(cd>dist[sk]+1e-9) continue;
+      if(bestGoal!==null&&cd>=bestGoal) break;
+      var nodeKey=stateNode[sk];
+      var cameFrom=sk.split('|')[1];
+      var nodePt=nodes[nodeKey];
+      if(goalOpts[nodeKey]!==undefined){
+        /* final approach must continue in the direction of travel:
+           arriving at the goal junction heading west and then being
+           sent back east along the same road is a U-turn */
+        var finX=pt.x-nodePt.x, finZ=pt.z-nodePt.z;
+        var finLen=Math.hypot(finX,finZ);
+        var goalOk=true;
+        if(finLen>8){
+          var inPt=(cameFrom==='__start')
+            ? startFromPt(nodePt) : nodes[cameFrom];
+          var giX=nodePt.x-inPt.x, giZ=nodePt.z-inPt.z;
+          var giLen=Math.hypot(giX,giZ);
+          if(giLen>3){
+            var gCos=clamp((giX*finX+giZ*finZ)/(giLen*finLen),-1,1);
+            if(Math.acos(gCos)>2.6) goalOk=false;
+          }
+        }
+        if(goalOk){
+          var total=cd+goalOpts[nodeKey];
+          if(bestGoal===null||total<bestGoal){ bestGoal=total; bestState=sk; }
+        }
+      }
+      /* incoming direction at the first node is the car's heading,
+         not the hop from the car to the centreline — otherwise a car
+         sitting on a junction node could be routed straight back
+         the way it came */
+      var fromPt=(cameFrom==='__start')
+        ? startFromPt(nodePt) : nodes[cameFrom];
+      var inX=nodePt.x-fromPt.x, inZ=nodePt.z-fromPt.z;
+      var inLen=Math.hypot(inX,inZ);
+      var outs=adj[nodeKey];
+      for(var ei=0;ei<outs.length;ei++){
+        var e=outs[ei];
+        var deadEnd=outs.length<=1;
+        if(e.to===cameFrom&&!deadEnd) continue; // no backtracking
+        var toPt=nodes[e.to];
+        var outX=toPt.x-nodePt.x, outZ=toPt.z-nodePt.z;
+        var outLen=Math.hypot(outX,outZ)||1;
+        var penalty=0;
+        if(inLen>3){
+          var cosA=clamp((inX*outX+inZ*outZ)/(inLen*outLen),-1,1);
+          var ang=Math.acos(cosA);
+          if(ang>2.6&&!deadEnd) continue;      // no U-turn at junctions
+          penalty=ang>1.9?34:(ang>1.15?9:0);
+        }
+        var nd=cd+e.w+penalty, nsk=e.to+'|'+nodeKey;
+        if(dist[nsk]===undefined||nd<dist[nsk]){
+          dist[nsk]=nd; stateNode[nsk]=e.to; prevState[nsk]=sk; push(nd,nsk);
+        }
+      }
+    }
+    if(!bestState&&direct===null&&!isRetry&&
+       heading!==undefined&&heading!==null){
+      /* no legal route from this heading (e.g. nosed into a stub):
+         retry allowing either direction along the current road */
+      return route(sx,sz,tx,tz,null,true);
+    }
     var pts=[{x:sx,z:sz},{x:ps.x,z:ps.z}];
-    keys.forEach(function(kk){ if(nodes[kk]) pts.push({x:nodes[kk].x,z:nodes[kk].z}); });
+    if(bestState&&bestGoal!==direct){
+      var chain=[], k2=bestState;
+      while(k2){ chain.unshift(stateNode[k2]); k2=prevState[k2]; }
+      chain.forEach(function(kk){ pts.push({x:nodes[kk].x,z:nodes[kk].z}); });
+    }
     pts.push({x:pt.x,z:pt.z},{x:tx,z:tz});
     var clean=[];
     pts.forEach(function(p){
       var last=clean[clean.length-1];
       if(!last||dist2D(p.x,p.z,last.x,last.z)>2.5) clean.push(p);
     });
-    var total=0;
+    var total2=0;
     for(var i=1;i<clean.length;i++)
-      total+=dist2D(clean[i].x,clean[i].z,clean[i-1].x,clean[i-1].z);
-    return { points:clean, distance:total };
+      total2+=dist2D(clean[i].x,clean[i].z,clean[i-1].x,clean[i-1].z);
+    return { points:clean, distance:total2 };
   }
-  return { route:route, project:project };
+  return { route:route, project:project, junctions:junctions,
+           crossesLRT:crossesLRT };
 })();
 var uberRoute=null, navTimer=0, rerouteCooldown=0;
 function navInstruction(routePts){
@@ -4077,8 +4504,8 @@ function navInstruction(routePts){
       var midX=(b.x+c.x)/2, midZ=(b.z+c.z)/2;
       var r=nearestRoadName(midX,midZ,0);
       var roadName=r?r.name:'';
-      if(Math.abs(turn)>2.6)
-        return { arrow:180, text:'掉頭', dist:travelled, road:roadName };
+      /* the planner never routes a U-turn; a sharp bend is just a
+         tight left/right following the legal road round */
       var left=turn>0;
       return { arrow:left?-90:90, text:left?'轉左':'轉右',
                dist:travelled, road:roadName };
@@ -4099,10 +4526,10 @@ var chevrons=[];
   shape.lineTo(-2.3,0.9); shape.lineTo(-2.3,-0.9); shape.lineTo(-0.5,-0.9);
   shape.lineTo(-0.5,-2.0); shape.closePath();
   var geo=new THREE.ShapeGeometry(shape);
-  for(var i=0;i<36;i++){
+  for(var i=0;i<46;i++){
     var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({ color:0x10b981,
-      transparent:true, opacity:.9, depthWrite:false }));
-    m.rotation.x=-Math.PI/2; m.position.y=0.16; m.renderOrder=3;
+      transparent:true, opacity:.95, depthWrite:false }));
+    m.rotation.x=-Math.PI/2; m.position.y=0.18; m.renderOrder=3;
     m.visible=false; scene.add(m); chevrons.push(m);
   }
 })();
@@ -4128,7 +4555,7 @@ function trimRoute(routePts){
   });
   return clean.length>1?clean:pts;
 }
-function layoutChevrons(routePts, phase){
+function layoutChevrons(routePts, phase, navPhase){
   /* distances along the route where it turns, for emphasis */
   var turnAt=[], acc=0;
   for(var q=1;q<routePts.length;q++){
@@ -4140,14 +4567,15 @@ function layoutChevrons(routePts, phase){
       if(turn>0.6) turnAt.push(acc);
     }
   }
-  var idx=0, nextAt=7, travelled=0;
+  var idx=0, nextAt=6, travelled=0;
+  var chevCol=navPhase==='drop'?0xef4444:(navPhase==='free'?0xf59e0b:0x10b981);
   for(var i=1;i<routePts.length&&idx<chevrons.length;i++){
     var a=routePts[i-1], b=routePts[i];
     var segLen=dist2D(a.x,a.z,b.x,b.z);
     while(nextAt<=travelled+segLen&&idx<chevrons.length){
       var t=segLen>0?(nextAt-travelled)/segLen:0;
       var ch=chevrons[idx++];
-      ch.position.set(lerp(a.x,b.x,t),0.16,lerp(a.z,b.z,t));
+      ch.position.set(lerp(a.x,b.x,t),0.18,lerp(a.z,b.z,t));
       ch.rotation.z=Math.atan2(b.x-a.x,b.z-a.z)-Math.PI/2;
       ch.visible=true;
       /* arrows swell as they approach the turn, then settle after it */
@@ -4156,12 +4584,13 @@ function layoutChevrons(routePts, phase){
         var dd=turnAt[ti]-nextAt;
         if(dd>-6&&dd<55) nearTurn=Math.max(nearTurn,1-Math.abs(dd-8)/55);
       }
-      var sc=1.05+nearTurn*0.85;
+      var sc=1.12+nearTurn*0.9;
       ch.scale.set(sc,sc,1);
-      var pulse=0.78+0.22*Math.sin(phase*6-idx*0.55);
-      ch.material.opacity=clamp(pulse,0.6,1);
-      ch.material.color.setHex(uber.state==='toDrop'?0xef4444:0x10b981);
-      nextAt+=11;
+      /* always on, day/dusk/night: the pulse never fades them out */
+      var pulse=0.88+0.12*Math.sin(phase*6-idx*0.55);
+      ch.material.opacity=clamp(pulse,0.8,1);
+      ch.material.color.setHex(chevCol);
+      nextAt+=10.5;
     }
     travelled+=segLen;
   }
@@ -4169,6 +4598,162 @@ function layoutChevrons(routePts, phase){
 }
 function hideChevrons(){ chevrons.forEach(function(c){ c.visible=false; }); }
 var navPoints=null, navOrigin=null;
+
+/* ---- persistent destination guidance ----
+   Whenever a destination exists — passenger pickup, dropoff, or a
+   free-drive pin from the mini-map — the on-road arrow chain and the
+   HUD compass arrow are ALWAYS on: day, dusk, night, every camera
+   including cockpit. They only go away when there is no destination
+   at all (order finished/cancelled and no free pin), or the player
+   explicitly clears the free pin. */
+var navDest=null, navPhase='free', navRouteDist=0, navIns=null;
+var compassDeg=0, wrongTimer=0, wrongCooldown=0, wrongShown=false;
+function currentDest(){
+  if(uber.state==='toPickup'&&uber.order)
+    return { place:uber.order.pickup, phase:'pickup' };
+  if(uber.state==='toDrop'&&uber.order)
+    return { place:uber.order.drop, phase:'drop' };
+  if(freeDest) return { place:freeDest, phase:'free' };
+  return null;
+}
+function checkWrongWay(dt){
+  wrongTimer-=dt; wrongCooldown-=dt;
+  if(wrongTimer>0) return;
+  wrongTimer=0.3;
+  var banner=document.getElementById('wrongWay');
+  var wrong=false, msg='';
+  if(started&&player.y<3&&player.speed>4){
+    var r=nearestRoadName(player.pos.x,player.pos.z,player.y);
+    if(r){
+      var l=roadLocal(r,player.pos.x,player.pos.z);
+      if(Math.abs(l.v)<=r.width/2){
+        var fx=Math.sin(player.heading), fz=Math.cos(player.heading);
+        var ow=ONE_WAY[r.name];
+        if(ow&&(fx*ow[0]+fz*ow[1])<-0.65){
+          wrong=true; msg='⚠ 單行路逆行！';
+        } else if(r.width>=15){
+          var along=fx*r.dx+fz*r.dz;
+          /* left-hand traffic: travelling +u you belong on v<0 side */
+          if(Math.abs(along)>0.72&&Math.abs(l.v)>2.4&&
+             Math.sign(l.v)===Math.sign(along)){
+            var nearJ=false;
+            for(var ji=0;ji<navGraph.junctions.length;ji++){
+              var j=navGraph.junctions[ji];
+              if(Math.hypot(j.x-player.pos.x,j.z-player.pos.z)<24){
+                nearJ=true; break;
+              }
+            }
+            if(!nearJ){ wrong=true; msg='⚠ 逆線行駛！靠左行'; }
+          }
+        }
+      }
+    }
+  }
+  if(wrong){
+    banner.textContent=msg;
+    banner.classList.remove('hidden');
+    if(!wrongShown&&wrongCooldown<=0){
+      wrongCooldown=5;
+      if(uber.state==='toPickup'||uber.state==='toDrop'){
+        uber.comfort-=6;
+        showPopup('逆線行駛，客人嚇親，舒適度 -6');
+      }
+    }
+    wrongShown=true;
+  } else {
+    banner.classList.add('hidden');
+    wrongShown=false;
+  }
+}
+function stepNavigation(dt){
+  var tNow=elapsed;
+  checkWrongWay(dt);
+  if(destMarker.visible){
+    var dp=1+Math.sin(tNow*4.2)*0.07;
+    destRing.scale.set(dp,dp,1);
+    pinDest.position.y=8.6+Math.sin(tNow*2.6)*0.35;
+  }
+  var cd=currentDest();
+  var targetBox=document.getElementById('targetBox');
+  if(!cd){
+    navDest=null; navPoints=null;
+    hideChevrons();
+    targetBox.classList.add('hidden');
+    return;
+  }
+  var target=cd.place;
+  var destChanged=!navDest||navDest.x!==target.x||navDest.z!==target.z||
+                  navDest.phase!==cd.phase;
+  navDest={ x:target.x, z:target.z, name:target.name, phase:cd.phase };
+  navPhase=cd.phase;
+  var d=dist2D(player.pos.x,player.pos.z,target.x,target.z);
+  /* reroute the moment the car moves on, leaves the route, or the
+     destination changes; between reroutes the route is trimmed to
+     the car's live position every frame so arrows never lag */
+  navTimer-=dt; rerouteCooldown-=dt;
+  var movedOn=!navOrigin||
+    dist2D(player.pos.x,player.pos.z,navOrigin.x,navOrigin.z)>12;
+  var offRoute=false;
+  if(uberRoute&&!destChanged){
+    var devNow=1e9;
+    for(var di=1;di<uberRoute.points.length;di++){
+      var da=uberRoute.points[di-1], db=uberRoute.points[di];
+      var ddx=db.x-da.x, ddz=db.z-da.z, dL2=ddx*ddx+ddz*ddz;
+      var dtt=dL2?clamp(((player.pos.x-da.x)*ddx+(player.pos.z-da.z)*ddz)/dL2,0,1):0;
+      devNow=Math.min(devNow,dist2D(player.pos.x,player.pos.z,
+        da.x+ddx*dtt,da.z+ddz*dtt));
+    }
+    offRoute=devNow>20;
+    if(devNow>34&&rerouteCooldown<=0){
+      showPopup('行錯路，已重新規劃合法路線'); rerouteCooldown=6;
+    }
+  }
+  if(destChanged||!uberRoute||navTimer<=0||movedOn||offRoute){
+    navTimer=1.1;
+    uberRoute=navGraph.route(player.pos.x,player.pos.z,
+                             target.x,target.z,player.heading);
+    navOrigin={ x:player.pos.x, z:player.pos.z };
+  }
+  navPoints=trimRoute(uberRoute.points);
+  layoutChevrons(navPoints,tNow,cd.phase);
+  navRouteDist=0;
+  for(var ri=1;ri<navPoints.length;ri++)
+    navRouteDist+=dist2D(navPoints[ri].x,navPoints[ri].z,
+                         navPoints[ri-1].x,navPoints[ri-1].z);
+  navIns=navInstruction(navPoints);
+  /* HUD compass arrow: permanently pointing at the destination,
+     relative to the car's heading, in every camera view */
+  var bearing=Math.atan2(target.x-player.pos.x,target.z-player.pos.z);
+  var relDeg=-wrapAngle(bearing-player.heading)*180/Math.PI;
+  var delta=((relDeg-compassDeg+540)%360)-180;
+  compassDeg+=delta*(dt>0?clamp(dt*10,0,1):1);
+  document.getElementById('targetArrow').style.transform=
+    'rotate('+compassDeg.toFixed(1)+'deg)';
+  document.getElementById('navArrowWrap').style.background=
+    cd.phase==='pickup'?'#047857':(cd.phase==='drop'?'#b91c1c':'#b45309');
+  document.getElementById('destClear').classList.toggle('hidden',
+    cd.phase!=='free');
+  targetBox.classList.remove('hidden');
+  var ins=navIns;
+  if(d<14){
+    document.getElementById('targetText').textContent=
+      cd.phase==='pickup'?'到接客點，停低架車':
+      (cd.phase==='drop'?'到目的地，停低架車':'到咗目的地');
+    document.getElementById('targetSub').textContent=
+      target.name+' · '+fmtDist(d);
+  } else if(ins.text==='直去'){
+    document.getElementById('targetText').textContent='⬆ 直去 '+target.name;
+    document.getElementById('targetSub').textContent=
+      '仲有 '+fmtDist(navRouteDist);
+  } else {
+    document.getElementById('targetText').textContent=
+      (ins.text==='轉左'?'⬅ ':'➡ ')+
+      (ins.dist<30?'而家':'前方 '+Math.round(ins.dist)+' 米')+ins.text+
+      (ins.road?'入'+ins.road:'');
+    document.getElementById('targetSub').textContent=
+      '去 '+target.name+' · 全程仲有 '+fmtDist(navRouteDist);
+  }
+}
 
 function stepUber(dt){
   var tNow=elapsed;
@@ -4192,71 +4777,21 @@ function stepUber(dt){
     return;
   }
   if(uber.state==='settling') return;
-  /* active trip */
+  /* active trip; navigation itself lives in stepNavigation so the
+     arrows persist across pickup -> dropoff with no gap */
   uber.tripTime+=dt;
   if(player.understeer>0.5||player.tractionLoss>0.4) uber.comfort-=dt*5;
   if(Math.abs(player.latAccel)>8.5) uber.comfort-=dt*2;
   if(Math.abs(player.speed)*3.6>150) uber.comfort-=dt*3;
   var target=uber.state==='toPickup'?uber.order.pickup:uber.order.drop;
   var d=dist2D(player.pos.x,player.pos.z,target.x,target.z);
-  /* recompute the road route the moment the car has moved on, turned
-     off it, or a short beat has passed — arrows never wait on a timer.
-     Between recomputes the route is trimmed to the car's live position
-     every frame, so arrows and the turn countdown move with the car. */
-  navTimer-=dt; rerouteCooldown-=dt;
-  var movedOn=!navOrigin||
-    dist2D(player.pos.x,player.pos.z,navOrigin.x,navOrigin.z)>9;
-  var offRoute=false;
-  if(uberRoute){
-    var devNow=1e9;
-    for(var di=1;di<uberRoute.points.length;di++){
-      var da=uberRoute.points[di-1], db=uberRoute.points[di];
-      var ddx=db.x-da.x, ddz=db.z-da.z, dL2=ddx*ddx+ddz*ddz;
-      var dtt=dL2?clamp(((player.pos.x-da.x)*ddx+(player.pos.z-da.z)*ddz)/dL2,0,1):0;
-      devNow=Math.min(devNow,dist2D(player.pos.x,player.pos.z,
-        da.x+ddx*dtt,da.z+ddz*dtt));
-    }
-    offRoute=devNow>20;
-    if(devNow>34&&rerouteCooldown<=0){
-      showPopup('行錯路，已重新規劃路線'); rerouteCooldown=6;
-    }
-  }
-  if(navTimer<=0||!uberRoute||movedOn||offRoute){
-    navTimer=0.18;
-    uberRoute=navGraph.route(player.pos.x,player.pos.z,target.x,target.z);
-    navOrigin={ x:player.pos.x, z:player.pos.z };
-  }
-  navPoints=trimRoute(uberRoute.points);
-  layoutChevrons(navPoints,tNow);
-  var routeDist=0;
-  for(var ri=1;ri<navPoints.length;ri++)
-    routeDist+=dist2D(navPoints[ri].x,navPoints[ri].z,
-                      navPoints[ri-1].x,navPoints[ri-1].z);
-  var eta=Math.max(1,Math.round(routeDist/10.5));
-  var ins=navInstruction(navPoints);
+  var eta=Math.max(1,Math.round(navRouteDist/10.5));
   document.getElementById('tripPhase').textContent=
     uber.state==='toPickup'?'前往接客 · 跟住綠色箭嘴':'送客中 · 跟住紅色箭嘴';
   document.getElementById('tripDest').textContent=target.name;
   document.getElementById('tripMeta').textContent=
-    '路線 '+fmtDist(routeDist)+' · 預計 '+eta+' 秒 · 車費 $'+uber.order.fare+
+    '路線 '+fmtDist(navRouteDist)+' · 預計 '+eta+' 秒 · 車費 $'+uber.order.fare+
     ' · 舒適度 '+Math.max(0,Math.round(uber.comfort))+'%';
-  document.getElementById('targetArrow').style.transform='rotate('+ins.arrow+'deg)';
-  document.getElementById('navArrowWrap').style.background=
-    uber.state==='toPickup'?'#047857':'#b91c1c';
-  if(d<26){
-    document.getElementById('targetText').textContent=
-      uber.state==='toPickup'?'到接客點，停低架車':'到目的地，停低架車';
-    document.getElementById('targetSub').textContent=target.name+' · '+fmtDist(d);
-  } else if(ins.text==='直去'){
-    document.getElementById('targetText').textContent='直去 '+target.name;
-    document.getElementById('targetSub').textContent='仲有 '+fmtDist(routeDist);
-  } else {
-    document.getElementById('targetText').textContent=
-      (ins.dist<30?'而家':'前方 '+Math.round(ins.dist)+' 米')+ins.text+
-      (ins.road?'入'+ins.road:'');
-    document.getElementById('targetSub').textContent=
-      '去 '+target.name+' · 全程仲有 '+fmtDist(routeDist);
-  }
   if(d<8 && Math.abs(player.speed)<1.6 && player.y<3){
     uber.boardTimer+=dt;
     showPopup(uber.state==='toPickup'?'客人上車緊…':'客人落車緊…');
@@ -4269,6 +4804,7 @@ function stepUber(dt){
         setMarker(uber.order.drop,'drop');
         showPopup('客人上咗車，出發去 '+uber.order.drop.name);
         pingSound([784,1046,1318]);
+        stepNavigation(0); // arrow swings to dropoff instantly, no gap
       } else {
         settleTrip();
       }
@@ -4423,10 +4959,11 @@ function drawMinimap(){
     if(Math.hypot(lx-cx,ly-cy)>R-24) return;
     mmCtx.fillStyle=L[3]; mmCtx.fillText(L[0],lx,ly);
   });
-  /* order route + target */
-  if(typeof uber!=='undefined'&&uber.order&&(uber.state==='toPickup'||uber.state==='toDrop')){
-    var tgt=uber.state==='toPickup'?uber.order.pickup:uber.order.drop;
-    mmCtx.strokeStyle=uber.state==='toPickup'?'#10b981':'#ef4444';
+  /* destination route + pin: order or free-drive, always drawn */
+  if(typeof navDest!=='undefined'&&navDest){
+    var tgt=navDest;
+    mmCtx.strokeStyle=navPhase==='pickup'?'#10b981':
+      (navPhase==='drop'?'#ef4444':'#f59e0b');
     mmCtx.lineWidth=5; mmCtx.lineJoin='round'; mmCtx.setLineDash([10,8]);
     mmCtx.beginPath();
     if(typeof navPoints!=='undefined'&&navPoints&&navPoints.length>1){
@@ -4441,7 +4978,8 @@ function drawMinimap(){
     var tx=mx(tgt.x,tgt.z), ty=mz(tgt.x,tgt.z);
     var td=Math.hypot(tx-cx,ty-cy);
     if(td>R-18){ tx=cx+(tx-cx)/td*(R-18); ty=cy+(ty-cy)/td*(R-18); }
-    mmCtx.fillStyle=uber.state==='toPickup'?'#10b981':'#ef4444';
+    mmCtx.fillStyle=navPhase==='pickup'?'#10b981':
+      (navPhase==='drop'?'#ef4444':'#f59e0b');
     mmCtx.beginPath(); mmCtx.arc(tx,ty,9,0,Math.PI*2); mmCtx.fill();
     mmCtx.strokeStyle='#fff'; mmCtx.lineWidth=2.6; mmCtx.stroke();
   }
@@ -4635,6 +5173,8 @@ function showHome(){
   if(typeof uber!=='undefined'){
     uber.state='idle'; uber.order=null; uber.nextOfferIn=5;
     uberMarker.visible=false; passenger.visible=false; riderInCar.visible=false;
+    hideChevrons(); navDest=null;
+    document.getElementById('wrongWay').classList.add('hidden');
     ['orderCard','tripCard','settleCard','targetBox'].forEach(function(id){
       document.getElementById(id).classList.add('hidden');
     });
@@ -4673,7 +5213,15 @@ drawCluster();
 window.__ylgtr={ player:player, input:input, step:stepPlayer,
   starts:STARTS, spawn:applySpawn,
   start:startGame, cam:cycleCamera, roads:roads,
-  groundHeight:groundHeight, nearest:nearestRoadSegment };
+  groundHeight:groundHeight, nearest:nearestRoadSegment,
+  navGraph:navGraph, uber:uber, chevrons:chevrons,
+  setFreeDest:setFreeDest, clearFreeDest:clearFreeDest,
+  getFreeDest:function(){ return freeDest; },
+  getNav:function(){ return { dest:navDest, phase:navPhase,
+    route:uberRoute, points:navPoints, dist:navRouteDist,
+    ins:navIns, compass:compassDeg }; },
+  stepNavigation:stepNavigation, colliders:colliders,
+  cycleTime:cycleTime, getTimeIdx:function(){ return timeIdx; } };
 window.addEventListener('resize', function(){
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
@@ -4690,7 +5238,7 @@ function animate(){
     var dt=Math.min(clock.getDelta(), 0.05);
     elapsed+=dt;
     if(!paused){
-      if(started){ stepPlayer(dt); safetyCheck(); stepUber(dt); }
+      if(started){ stepPlayer(dt); safetyCheck(); stepNavigation(dt); stepUber(dt); }
       else {
         carGroup.position.copy(player.pos);
         carGroup.rotation.y=player.heading-Math.PI/2;
